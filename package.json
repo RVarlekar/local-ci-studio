@@ -1,0 +1,27 @@
+{
+  "name": "local-ci-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Run GitHub pull-request checks and A2A (agent-to-agent) reviews on your own machine, with every step stored in PostgreSQL and shown live in a web dashboard.",
+  "type": "module",
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "dev": "node --watch server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^6.0.7"
+  }
+}

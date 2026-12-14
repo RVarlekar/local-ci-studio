@@ -1,0 +1,20 @@
+# PostgreSQL for Local CI Studio. Values come from .env (copy .env.example to .env first).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: local-ci-studio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PGUSER:-cistudio}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+      POSTGRES_DB: ${PGDATABASE:-cistudio}
+    ports:
+      - "127.0.0.1:${PGPORT:-5455}:5432"
+    volumes:
+      - cistudio-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-cistudio}"]
+      interval: 5s
+      retries: 10
+volumes:
+  cistudio-pgdata:

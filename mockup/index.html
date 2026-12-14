@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local CI Studio</title>
+<meta name="claude:search" content="Local CI Studio dashboard: runs pull-request checks and agent reviews on this PC. Workflow canvas with auto-fix loop, mind map with focus box, runs, reviews, worktrees, machine load, database, audit log, settings and an A to Z guide. English and Hindi, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eaec;--panel:#f4f4f6;--card:#fff;--ink:#141517;--mute:#5b5f66;--line:#d6d8dc;--acc:#ff4f00;--acc-soft:#ff4f0018;--ok:#178a48;--bad:#d23b3b;--warn:#b77d00;--info:#2f6fdb;--a2a:#0e8a8c;--shadow:0 1px 2px #0000000f,0 4px 16px #00000010}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141517;--panel:#1a1c1f;--card:#212428;--ink:#eceef1;--mute:#9ba1a9;--line:#30343a;--acc:#ff5a14;--acc-soft:#ff5a1422;--ok:#3fbf7a;--bad:#ef5b5b;--warn:#e3ad2b;--info:#6a9cf2;--a2a:#2fb8b3;--shadow:0 1px 2px #0000004d,0 6px 20px #0000003d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Geist","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+:lang(hi) body,html[lang=hi] body{font-size:14.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px}
+a{color:var(--acc)}
+h1,h2,h3,h4{margin:0;line-height:1.15;font-weight:650}
+pre,.scroll{overflow-x:auto}
+/* frame */
+.intro{padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line);background:var(--panel)}
+.intro h1{font-size:20px}
+.intro p{margin:0;color:var(--mute);font-size:13px;flex:1 1 360px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--acc-soft);animation:beat 2s infinite}
+@keyframes beat{50%{box-shadow:0 0 0 7px transparent}}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mute);font-size:11.5px}
+.nav{display:grid;gap:2px}
+.nav .grp{font-size:11.5px;color:var(--mute);padding:12px 10px 4px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:start;min-height:38px}
+.nav button:hover{background:var(--card)}
+.nav button.on{background:var(--card);box-shadow:var(--shadow);font-weight:600}
+.nav button.on svg{color:var(--acc)}
+.nav .cnt{margin-inline-start:auto;font-size:11px;background:var(--acc-soft);color:var(--acc);border-radius:10px;padding:0 7px;font-weight:600}
+.nav svg,.ico{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .foot{margin-top:18px;padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:var(--mute)}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--mute);flex:1 1 200px}.crumb b{color:var(--ink)}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 10px;min-height:38px;flex:0 1 260px}
+.search input{border:0;background:transparent;outline:0;width:100%;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 12px;min-height:38px;cursor:pointer;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:30px;padding:0 9px;font-size:12.5px}
+.btn:focus-visible,.nav button:focus-visible,.tree .row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:0 10px;min-height:36px;cursor:pointer;font-weight:550}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ok);font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:beat 1.6s infinite}
+.content{padding:18px;display:grid;gap:18px}
+.screen{display:none;gap:16px;animation:in .35s ease}
+.screen.on{display:grid}
+.allmode .screen{display:grid;padding-bottom:28px;border-bottom:3px solid var(--line)}
+.allmode .screen::before{content:attr(data-label);font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hd h2{font-size:24px}.hd p{margin:4px 0 0;color:var(--mute);max-width:72ch}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.card h3{font-size:14.5px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h3 .r{margin-inline-start:auto;font-weight:500;color:var(--mute);font-size:12px}
+.kpi b{display:block;font-size:28px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:12.5px}
+.kpi .d{font-size:12px;font-weight:600}.up{color:var(--ok)}.dn{color:var(--bad)}
+.kpi.acc{border-top:3px solid var(--acc)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-success{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.s-failure{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.s-error{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.s-running{color:var(--acc);background:var(--acc-soft)}
+.s-running::before{animation:beat 1.2s infinite}
+.s-queued,.s-pending,.s-skipped{color:var(--mute);background:color-mix(in srgb,var(--mute) 12%,transparent)}
+.s-cancelled{color:var(--mute);background:transparent;border-color:var(--line)}
+.v-PASS{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.v-MINORS{color:var(--a2a);background:color-mix(in srgb,var(--a2a) 13%,transparent)}
+.v-FAIL{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.v-HUMAN{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover{background:var(--acc-soft)}
+.muted{color:var(--mute)}.small{font-size:12.5px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:8px;border-bottom:1px solid var(--line)}
+.bars .c{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%;cursor:pointer;position:relative}
+.bars .c i{display:block;border-radius:3px 3px 0 0;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.bars .c:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:11.5px;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:2}
+@keyframes grow{from{transform:scaleY(0)}}
+.xl{display:flex;gap:6px;font-size:11px;color:var(--mute)}.xl span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;margin:auto}
+.donut div{width:94px;height:94px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.donut b{font-size:24px;display:block;line-height:1}
+.meter{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .8s}
+/* system map */
+.map svg{width:100%;height:auto;display:block}
+.map .nd rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.map .nd.hot rect{stroke:var(--acc)}
+.map .nd text{fill:var(--ink);font-size:13px;font-weight:600}
+.map .nd .sub{fill:var(--mute);font-size:11px;font-weight:400}
+.map path{fill:none;stroke:var(--line);stroke-width:2}
+.map .pk{fill:var(--acc)}.map .pk2{fill:var(--a2a)}.map .pk3{fill:var(--info)}
+/* pipeline */
+.pipe svg{width:100%;height:auto;display:block}
+.pipe .edge{fill:none;stroke:var(--line);stroke-width:3}
+.pipe .edge.done{stroke:var(--ok)}
+.pipe .edge.act{stroke:var(--acc);stroke-dasharray:8 8;animation:dash .6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.pipe .st circle.ring{fill:var(--card);stroke:var(--line);stroke-width:3;transition:stroke .3s}
+.pipe .st.done circle.ring{stroke:var(--ok)}
+.pipe .st.fail circle.ring{stroke:var(--bad)}
+.pipe .st.act circle.ring{stroke:var(--acc)}
+.pipe .st.act circle.halo{fill:var(--acc);opacity:.18;transform-box:fill-box;transform-origin:center;animation:halo 1.4s ease-out infinite}
+@keyframes halo{from{transform:scale(.8);opacity:.35}to{transform:scale(1.7);opacity:0}}
+.pipe .st text{fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:600}
+.pipe .st .t2{fill:var(--mute);font-size:11px;font-weight:400}
+.pipe .st .num{font-size:15px;font-weight:700}
+.pipe .st{cursor:pointer}
+.gantt{display:grid;gap:6px}
+.gantt .gr{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:12.5px}
+.gantt .tr{position:relative;height:16px;background:var(--panel);border-radius:4px}
+.gantt .tr i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--ok);transition:width .4s,left .4s}
+.gantt .tr i.act{background:var(--acc);background-image:repeating-linear-gradient(45deg,#ffffff33 0 6px,transparent 6px 12px);animation:strip 1s linear infinite;background-size:17px 17px}
+.gantt .tr i.a2a{background:var(--a2a)}
+@keyframes strip{to{background-position:17px 0}}
+.log{background:#0f1113;color:#d7dbe0;border-radius:10px;padding:10px 12px;height:300px;overflow:auto;font-family:"Geist Mono",monospace;font-size:12.2px;line-height:1.6}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .ts{color:#6f7680}.log .ok{color:#5fd38f}.log .er{color:#ff7a7a}.log .wn{color:#f0c050}.log .st{color:#ff8a4c}.log .ai{color:#4fd1c9}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:10px}
+.tabs button{border:0;background:transparent;padding:8px 10px;cursor:pointer;border-bottom:2px solid transparent;color:var(--mute);font-weight:550;min-height:38px}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+/* tree */
+.tree{font-size:13.5px}
+.tree ul{list-style:none;margin:0;padding-inline-start:22px;position:relative}
+.tree ul::before{content:"";position:absolute;inset-inline-start:9px;top:0;bottom:12px;border-inline-start:1.5px dashed var(--line)}
+.tree>ul{padding:0}.tree>ul::before{display:none}
+.tree li{position:relative}
+.tree ul ul>li::before{content:"";position:absolute;inset-inline-start:-13px;top:17px;width:12px;border-top:1.5px dashed var(--line)}
+.tree .row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;cursor:pointer;min-height:34px}
+.tree .row:hover{background:var(--acc-soft)}
+.tree .row.sel{background:var(--acc-soft);outline:1px solid var(--acc)}
+.tree .car{width:16px;height:16px;transition:transform .2s;color:var(--mute);flex:none}
+.tree li.open>.row .car{transform:rotate(90deg)}
+.tree li>ul{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.tree li.open>ul{grid-template-rows:1fr}
+.tree li>ul>div{overflow:hidden}
+.tree .kind{font-size:10.5px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.tree .lf .car{visibility:hidden}
+.det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px}
+.det dt{color:var(--mute)}.det dd{margin:0;word-break:break-word}
+/* worktree */
+.fs{font-family:"Geist Mono",monospace;font-size:12.5px;line-height:1.9}
+.fs .j{color:var(--a2a)}.fs .d{color:var(--mute)}
+/* machine */
+.gauge{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:auto;transition:background .8s}
+.gauge div{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.gauge b{font-size:22px;line-height:1;display:block}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:86px;font-size:12.5px}
+.slot.busy{border-color:var(--acc);background:var(--acc-soft)}
+.slot b{display:block;font-size:13px}
+/* db */
+.erd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tbl{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tbl:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tbl.sel{outline:2px solid var(--acc)}
+.tbl h4{background:var(--panel);padding:7px 10px;font-size:13px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.tbl h4 span{color:var(--mute);font-weight:500;font-size:11.5px}
+.tbl ul{list-style:none;margin:0;padding:6px 10px;font-family:"Geist Mono",monospace;font-size:11.5px;line-height:1.7}
+.tbl .pk{color:var(--acc)}.tbl .fk{color:var(--a2a)}
+/* audit */
+.ev{display:grid;grid-template-columns:76px 22px 120px minmax(0,1fr);gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;animation:in .4s}
+.ev .lv{width:10px;height:10px;border-radius:50%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 11px;min-height:32px;cursor:pointer;font-size:12.5px;font-weight:550}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* settings */
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.form label{display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:550}
+.form input,.form select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 10px;min-height:40px;font-size:15px;color:var(--ink)}
+.form .full{grid-column:1/-1}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw p{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+.tg{width:46px;height:26px;border-radius:20px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0004}
+.tg.on{background:var(--acc)}.tg.on::after{transform:translateX(20px)}
+[dir=rtl] .tg.on::after{transform:translateX(-20px)}
+/* guide */
+.acc details{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
+.acc summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+.acc summary::after{content:"+";margin-inline-start:auto;color:var(--mute);font-size:18px}
+.acc details[open] summary::after{content:"−"}
+.acc .b{padding:0 14px 14px;color:var(--ink)}
+.acc .b p{margin:0 0 8px;max-width:80ch}
+.letter{width:26px;height:26px;border-radius:7px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+/* finding */
+.fd{border-inline-start:3px solid var(--line);padding:8px 12px;margin:8px 0;background:var(--panel);border-radius:0 8px 8px 0}
+.fd.high{border-color:var(--bad)}.fd.med{border-color:var(--warn)}.fd.low{border-color:var(--a2a)}
+.fd b{display:block}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;transition:border-color .2s}
+.pr:hover{border-color:var(--acc)}
+.pr .n{font-weight:700;color:var(--mute);font-family:"Geist Mono",monospace}
+.toast{position:fixed;bottom:18px;inset-inline-end:18px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);transform:translateY(120px);transition:transform .3s;z-index:20;font-size:13.5px;max-width:360px}
+.toast.on{transform:none}
+.modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:30;padding:16px}
+.modal.on{display:grid}
+.modal .card{width:min(520px,100%)}
+.note{font-size:12px;color:var(--mute)}
+.mb{display:none}
+.cvcard{padding:0;overflow:hidden}
+.cvbar{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cvwrap{position:relative;height:540px;background-color:var(--panel);background-image:radial-gradient(color-mix(in srgb,var(--mute) 40%,transparent) 1.1px,transparent 1.4px);background-size:20px 20px;cursor:grab;touch-action:pan-y;overflow:hidden;user-select:none}
+.cvwrap.drag{cursor:grabbing}
+.cvwrap>svg{width:100%;height:100%;display:block}
+#cvg{transform-origin:0 0;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.cvwrap.drag #cvg{transition:none}
+.cn{cursor:pointer}.cn:focus{outline:none}
+.cn .box{fill:var(--card);stroke:var(--line);stroke-width:2;transition:stroke .2s}
+.cn:hover .box,.cn:focus-visible .box{stroke:var(--mute)}
+.cn.running .box{stroke:var(--acc)}
+.cn.success .box{stroke:var(--ok);stroke-width:2.5}
+.cn.error .box{stroke:var(--bad);stroke-width:2.5}
+.cn.warn .box{stroke:var(--warn);stroke-width:2.5}
+.cn .ic{font-size:24px;font-weight:700;text-anchor:middle;fill:var(--ink)}
+.cn.trig .ic{fill:var(--acc)}.cn.ai .ic{fill:var(--a2a)}.cn.if .ic{fill:var(--info)}.cn.hum .ic{fill:var(--warn)}
+.cn .lb{font-size:14px;font-weight:600;text-anchor:middle;fill:var(--ink)}
+.cn .sb{font-size:12px;text-anchor:middle;fill:var(--mute)}
+.cn .port{fill:var(--card);stroke:var(--mute);stroke-width:1.5}
+.cn .spin{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:22 78;stroke-linecap:round;animation:cspin 1.1s linear infinite}
+@keyframes cspin{to{stroke-dashoffset:-100}}
+.cn .bk{stroke:var(--card);stroke-width:2}.cn .bk.ok{fill:var(--ok)}.cn .bk.er{fill:var(--bad)}.cn .bk.wn{fill:var(--warn)}
+.cn .bkt{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle}
+.cn .cpill{fill:var(--ink)}.cn .cpt{fill:var(--bg);font-size:11px;font-weight:700;text-anchor:middle}
+.ce{fill:none;stroke:var(--mute);stroke-width:2;opacity:.5}
+.ce.loop{stroke-dasharray:5 5}
+.ce.on{stroke:var(--ok);opacity:1;stroke-width:2.5;stroke-dasharray:none}
+.ce.act{stroke:var(--acc);opacity:1;stroke-width:3;stroke-dasharray:8 6;animation:dash .5s linear infinite}
+.cel{font-size:12px;fill:var(--mute);font-weight:600}
+.cecb{fill:var(--card);stroke:var(--ok)}.cec{font-size:11px;fill:var(--ok);font-weight:700}
+.note rect{fill:#fff4bf;stroke:#e9d36a}.note .nth{font-size:15px;font-weight:700;fill:#5a4a00}.note .ntl{font-size:13px;fill:#5a4a00}
+:root[data-theme=dark] .note rect{fill:#3a3420;stroke:#6e5f24}:root[data-theme=dark] .note .nth,:root[data-theme=dark] .note .ntl{fill:#f3e4a6}
+.cvtools{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cvpal{position:absolute;top:0;right:0;bottom:0;width:270px;max-width:85%;background:var(--card);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s;overflow:auto;padding:12px;cursor:default}
+.cvpal.on{transform:none}
+.palq{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:36px;padding:0 10px;font-size:15px}
+.palit{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer;min-height:36px}
+.palit:hover{border-color:var(--acc)}
+#ndv .card{width:min(1180px,100%);max-height:92vh;overflow:auto}
+.ndvh{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.ndvi{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;flex:none}
+.ndvi.ai{color:var(--a2a)}.ndvi.if{color:var(--info)}.ndvi.hum{color:var(--warn)}
+.ndvg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.pane{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);min-height:300px}
+.ph{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.pane th,.pane td{padding:6px 8px}
+.pane .form{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.ndvg{grid-template-columns:minmax(0,1fr)}.pane{min-height:0}.cvwrap{height:460px}}
+.mmgrid{display:grid;grid-template-columns:minmax(0,1fr)}
+.mmgrid.withside{grid-template-columns:minmax(0,1fr) 290px}
+.mmside{border-inline-start:1px solid var(--line);padding:14px;background:var(--card)}
+.mmside .gauge{margin:auto}
+.mmside select,.mmfocus select{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:38px;padding:0 8px;font-size:15px;color:var(--ink)}
+.mmtask{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.mmtask input{width:18px;height:18px;accent-color:var(--acc);margin:1px 0 0;flex:none}
+.mmlive{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);min-height:58px}
+.mmwrap{position:relative;background-color:var(--panel);background-image:radial-gradient(color-mix(in srgb,var(--mute) 35%,transparent) 1.1px,transparent 1.4px);background-size:20px 20px}
+.mmsc{overflow-x:auto}
+.mmsc svg{display:block;width:100%;min-width:760px;height:auto;transition:filter .3s,opacity .3s}
+.mmwrap.blur svg{filter:blur(3px);opacity:.4}
+.mmL{fill:none;stroke-width:4;stroke-linecap:round;opacity:.8;transition:opacity .3s}
+.mmL2{fill:none;stroke-width:2;stroke-linecap:round;opacity:.6;transition:opacity .3s}
+.mmL.new,.mmL2.new{stroke-dasharray:1;stroke-dashoffset:1;animation:mmdraw .4s ease forwards}
+@keyframes mmdraw{to{stroke-dashoffset:0}}
+.mmL.dim,.mmL2.dim,.mmn.dim{opacity:.12}
+.mmn{cursor:pointer;transition:opacity .3s}.mmn:focus{outline:none}
+.mmn.new{animation:mmpop .4s cubic-bezier(.2,.8,.2,1.3) both;transform-box:fill-box;transform-origin:center}
+@keyframes mmpop{from{opacity:0;transform:scale(.4)}}
+.mmn rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.mmb rect{stroke-width:2.5}
+.mmn text{fill:var(--ink);font-size:14px;font-weight:600;text-anchor:middle}
+.mmk text{font-size:12.5px;font-weight:500}
+.mmn.note rect{fill:#fff4bf;stroke:#e9d36a}:root[data-theme=dark] .mmn.note rect{fill:#3a3420;stroke:#6e5f24}
+.mmc rect{fill:var(--ink);stroke:none}.mmc text{fill:var(--bg);font-size:16px;font-weight:700}.mmc text.s{font-size:12px;font-weight:400}
+.mmn.run rect,.mmn.sel rect,.mmn:focus-visible rect{stroke:var(--acc)!important;stroke-width:3}
+.mmtog circle{fill:var(--card);stroke:var(--mute);stroke-width:1.5}.mmtog text{font-size:12px;fill:var(--mute);font-weight:700}
+.mmfocus{position:absolute;inset:0;display:none;place-items:center;padding:16px;z-index:2}
+.mmfocus.on{display:grid;animation:in .25s}
+.mmfocus .card{width:min(500px,100%);max-height:100%;overflow:auto;box-shadow:0 12px 40px #0004}
+.mmkid{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mmxc.on{border-color:var(--acc)}
+@media(max-width:900px){.mmgrid.withside{grid-template-columns:minmax(0,1fr)}.mmside{border:0;border-top:1px solid var(--line)}}
+@media print{body.print-mind{background:#fff}body.print-mind .intro,body.print-mind .side,body.print-mind .top,body.print-mind .screen:not(#s-mind),body.print-mind #s-mind>:not(#mmCard),body.print-mind #mmCard .cvbar,body.print-mind .mmside,body.print-mind .toast{display:none!important}body.print-mind .app{display:block}body.print-mind #s-mind{display:grid!important}body.print-mind .mmsc svg{min-width:0}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.erd{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g12{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:260px;z-index:25;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.mb{display:inline-flex}.g3,.g2,.form{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.ev{grid-template-columns:60px 16px minmax(0,1fr)}.ev .ty{display:none}.gantt .gr{grid-template-columns:100px minmax(0,1fr) 52px}}
+@media(max-width:600px){.g4{grid-template-columns:minmax(0,1fr)}.erd{grid-template-columns:minmax(0,1fr)}.content{padding:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.mpboard{display:grid;grid-template-columns:minmax(170px,1fr) repeat(var(--slots,2),minmax(200px,1.3fr)) minmax(190px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px}
+.mpcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start;min-height:220px;max-height:440px;overflow:auto}
+.mpcol.busy{border-color:var(--acc);background:var(--acc-soft)}
+.mpcol h4{margin:0 0 2px;font-size:12.5px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.mpcol h4 .cnt{background:var(--ink);color:var(--bg);border-radius:10px;padding:0 7px;font-size:11px}
+.mpc{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer}
+.mpc:hover{border-color:var(--ink)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.mpov{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mprules{margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:13px;line-height:1.5}
+.mpk{grid-template-columns:repeat(8,minmax(0,1fr))}
+#mpGantt{overflow-x:auto}
+@media(max-width:1100px){.mpk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){.mpk{grid-template-columns:repeat(2,minmax(0,1fr))}.mpboard{grid-template-columns:repeat(calc(var(--slots,2) + 2),minmax(180px,1fr))}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.5 8l4 8M17.5 8l-4 8"/></symbol>
+ <symbol id="i-tree" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="10" width="6" height="5" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M6 8v10h9M6 12h9"/></symbol>
+ <symbol id="i-runs" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+ <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9M18 16.5V9a3 3 0 0 0-3-3h-4m2-2-2 2 2 2"/></symbol>
+ <symbol id="i-ai" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9 16.5h6"/></symbol>
+ <symbol id="i-wt" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></symbol>
+ <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+ <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+ <symbol id="i-log" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="i-nodes" viewBox="0 0 24 24"><rect x="2" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="3" width="6" height="6" rx="1.5"/><rect x="16" y="15" width="6" height="6" rx="1.5"/><path d="M8 12h3c2 0 2-6 5-6M11 12c2 0 2 6 5 6"/></symbol>
+ <symbol id="i-mind" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></symbol>
+ <symbol id="i-stack" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="13" height="4" rx="1.5"/><rect x="3" y="16" width="8" height="4" rx="1.5"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+
+ 
+<div class="app" id="app">
+ <aside class="side" id="side">
+  <div class="brand"><div class="logo"><i></i></div><div><b>Local CI Studio</b><small data-t="tagline">CI + A2A on this PC</small></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="foot"><span data-t="sideFoot">Engine running · 1 of 2 slots busy · next poll in 4:12</span></div>
+ </aside>
+ <div class="main">
+  <header class="top">
+   <button class="btn sm mb" id="menuB" aria-label="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+   <div class="crumb" id="crumb"></div>
+   <span class="live"><i></i><span data-t="live">Live</span></span>
+   <label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="q" data-tp="searchPh" placeholder="Search PR, commit, run…"></label>
+   <div class="seg" role="group" aria-label="Language"><button id="lEn" class="on">EN</button><button id="lHi">हिं</button></div>
+   <button class="btn sm" id="themeB" aria-label="Theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+   <button class="btn sm" id="allB"><svg class="ico"><use href="#i-grid"/></svg><span data-t="allScreens">All screens</span></button>
+   <button class="btn pri" id="runB"><svg class="ico"><use href="#i-play"/></svg><span data-t="runNow">Run now</span></button>
+  </header>
+  <div class="content" id="content">
+
+<!-- OVERVIEW -->
+<section class="screen on" id="s-overview" data-label="Overview">
+ <div class="hd"><div><h2 data-t="ovTitle">Every PR checked on this PC, 0 GitHub minutes</h2><p data-t="ovSub">Last 14 days across 3 repositories. Click any number, bar or run to open its detail.</p></div>
+  <div class="chips" id="rangeChips"></div></div>
+ <div class="grid g4" id="kpis"></div>
+ <div class="card" id="mpOv"></div>
+ <div class="grid g21">
+  <div class="card map"><h3><span data-t="sysMap">System map</span><span class="r" data-t="sysMapR">data flowing right now</span></h3>
+   <svg viewBox="0 0 860 300" id="sysmap" role="img" aria-label="System map"></svg></div>
+  <div class="card"><h3><span data-t="nowRunning">Running now</span><span class="r">run #1048</span></h3><div id="nowCard"></div></div>
+ </div>
+ <div class="grid g21">
+  <div class="card"><h3><span data-t="runsPerDay">Runs per day</span><span class="r legend"><span><i style="background:var(--ok)"></i><span data-t="passed">passed</span></span><span><i style="background:var(--bad)"></i><span data-t="failed">failed</span></span><span><i style="background:var(--warn)"></i><span data-t="errored">error</span></span></span></h3>
+   <div class="bars" id="bars"></div><div class="xl" id="barsX"></div></div>
+  <div class="card"><h3 data-t="passRate">Pass rate</h3><div class="donut" id="donut"><div><span><b>86%</b><span class="small muted" data-t="ofRuns">of 212 runs</span></span></div></div>
+   <div class="grid g2" style="margin-top:12px;font-size:12.5px" id="donutLeg"></div></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h3><span data-t="durTrend">Duration per run (minutes)</span><span class="r" data-t="durTrendR">warm cache vs fresh install</span></h3><svg viewBox="0 0 500 150" id="line" style="width:100%;height:auto"></svg></div>
+  <div class="card"><h3><span data-t="recentRuns">Recent runs</span><span class="r"><a href="#" data-go="runs" data-t="seeAll">See all</a></span></h3><table class="stack"><thead><tr><th>#</th><th>PR</th><th data-t="colStatus">Status</th><th>A2A</th><th data-t="colTime">Time</th></tr></thead><tbody id="recent"></tbody></table></div>
+ </div>
+</section>
+
+<!-- MULTI PR -->
+<section class="screen" id="s-multi" data-label="Multi-PR queue">
+ <div class="hd"><div><h2 data-t="mpTitle">Many PRs at once</h2><p data-t="mpSub"></p></div></div>
+ <div class="card cvcard">
+  <div class="cvbar"><span class="small muted" data-t="mpLoad">Open PRs</span><div class="seg" id="mpN" role="group"></div><span class="small muted" data-t="mpSlots">Slots</span><div class="seg" id="mpS" role="group"></div><span style="flex:1"></span><button class="btn pri" id="mpPlay">Play</button><span class="small muted" data-t="mpSpeed">Speed</span><div class="seg" id="mpSpd" role="group"></div></div>
+  <div class="cvbar" style="padding-block:8px"><b class="mono" id="mpClock" style="min-width:150px">09:00</b><input type="range" id="mpRange" min="0" max="100" step="0.1" value="0" style="flex:1;min-width:120px;accent-color:var(--acc)" aria-label="Time"><span class="small muted" id="mpEnd"></span></div>
+  <div style="padding:14px;display:grid;gap:14px"><div class="grid mpk" id="mpKpi"></div><div class="mpboard" id="mpBoard"></div></div>
+ </div>
+ <div class="card"><h3><span data-t="mpGantt">Timeline per slot</span><span class="r legend" id="mpLeg"></span></h3><p class="small muted" style="margin:0 0 8px" data-t="mpGanttR"></p><div id="mpGantt"></div></div>
+ <div class="card"><h3 data-t="mpTable">Every PR</h3><div class="scroll"><table class="stack"><thead><tr><th>PR</th><th data-t="colRepo">Repository</th><th>Title</th><th data-t="mpColState">Now</th><th data-t="mpColWait">Waited</th><th data-t="mpColRuns">Runs</th><th data-t="mpColGh">What GitHub shows</th></tr></thead><tbody id="mpTable"></tbody></table></div></div>
+ <div class="grid g2">
+  <div class="card"><h3><span data-t="mpCmp">How long</span><span class="r" data-t="mpCmpR"></span></h3><div class="scroll" id="mpCmp"></div></div>
+  <div class="card"><h3 data-t="mpRules">Rules</h3><ol class="mprules" id="mpRules"></ol></div>
+ </div>
+ <div class="card"><h3 data-t="mpEv">What happened</h3><div class="log" id="mpLog" style="height:260px"></div></div>
+</section>
+
+<!-- CANVAS -->
+<section class="screen" id="s-canvas" data-label="Workflow canvas">
+ <div class="hd"><div><h2 data-t="cvTitle">Workflow canvas: the pipeline as connected nodes</h2><p data-t="cvSub">n8n-style. Every step is a node and every arrow carries data. A failed test branches into auto-fix and loops back until it passes or 3 attempts are used. Drag to pan, Ctrl + wheel to zoom, drag a node to move it, click a node to open its input, settings and output.</p></div></div>
+ <div class="card cvcard">
+  <div class="cvbar">
+   <b class="mono" style="font-size:13px" data-t="cvName">PR check + auto-fix</b>
+   <div class="seg" role="group"><button id="cvTabEd" class="on" data-t="cvEditor">Editor</button><button id="cvTabEx" data-t="cvExecs">Executions</button></div>
+   <span style="display:inline-flex;gap:8px;align-items:center"><span class="small" data-t="cvActive">Active</span><button class="tg on" aria-pressed="true" aria-label="Active"></button></span>
+   <span style="flex:1"></span>
+   <button class="btn sm" id="cvAddB">+ <span data-t="cvAdd">Add node</span></button>
+   <button class="btn pri" id="cvRunB"><svg class="ico"><use href="#i-play"/></svg><span data-t="cvRun">Execute workflow</span></button>
+  </div>
+  <div class="cvbar" style="padding-block:8px"><span class="small muted" data-t="exScn">Scenario</span><div class="chips" id="cvScn"></div></div>
+  <div id="cvEd">
+   <div class="cvwrap" id="cvWrap"><svg id="cvSvg" aria-label="Workflow canvas"><defs><marker id="cvArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs><g id="cvg"></g></svg>
+    <div class="cvtools"><button class="btn sm" id="cvZo" aria-label="Zoom out">−</button><span class="btn sm mono" id="cvZoom" style="cursor:default">75%</span><button class="btn sm" id="cvZi" aria-label="Zoom in">+</button><button class="btn sm" id="cvFitB" data-t="cvFit">Fit</button><button class="chip on" id="cvFol" data-t="cvFollow">Follow</button></div>
+    <div class="cvpal" id="cvPal"></div>
+   </div>
+   <div style="padding:12px 14px"><h3><span data-t="cvLog">Execution log</span><span class="r" id="cvStat"></span></h3><div class="log" id="cvLog" style="height:180px"></div></div>
+  </div>
+  <div id="cvEx" hidden style="padding:12px 14px"><div class="scroll"><table class="stack"><thead><tr><th>#</th><th data-t="exScn">Scenario</th><th data-t="colStatus">Status</th><th data-t="exAtt">Fix attempts</th><th data-t="colDur">Duration</th><th data-t="exStart">Started</th><th></th></tr></thead><tbody id="cvExB"></tbody></table></div></div>
+ </div>
+</section>
+
+<!-- MIND MAP -->
+<section class="screen" id="s-mind" data-label="Mind map + focus">
+ <div class="hd"><div><h2 data-t="mmTitle">Mind map + focus box</h2><p data-t="mmSub">Choose what sits in the middle: one PR, the whole system or one failure. Click any bubble for its details, watch the live strip, or start a focus timer.</p></div></div>
+  <div class="card cvcard" id="mmCard">
+  <div class="cvbar"><span class="small muted" data-t="mmCenter">Middle</span><div class="seg" id="mmViews" role="group"></div><span style="flex:1"></span>
+   <button class="btn sm" id="mmPlay">▶ <span data-t="mmReplay">Replay</span></button><button class="btn sm" id="mmExp" data-t="expandAll">Expand all</button><button class="btn sm" id="mmCol" data-t="collapseAll">Collapse all</button><button class="btn sm" id="mmNoteB">+ <span data-t="mmNote">Note</span></button><button class="btn sm" id="mmPng">PNG</button><button class="btn sm" id="mmPdf">PDF</button></div>
+  <div class="cvbar" style="padding-block:8px"><span class="small muted" data-t="mmFocus">Focus tools</span><div class="chips" id="mmFoc"></div></div>
+  <div class="mmgrid" id="mmGrid">
+   <div><div class="mmlive" id="mmLive"></div><div class="mmwrap" id="mmWrap"><div class="mmsc"><svg id="mmSvg" viewBox="0 0 1200 680" role="img" aria-label="Mind map"></svg></div><div class="mmfocus" id="mmFocusBox"></div></div></div>
+   <aside class="mmside" id="mmSide" hidden></aside>
+  </div>
+ </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="screen" id="s-workflow" data-label="Live workflow">
+ <div class="hd"><div><h2 data-t="wfTitle">Live workflow: one PR from detection to cleanup</h2><p data-t="wfSub">Ten stages. Each one writes its start, end, exit code and every log line to PostgreSQL. Click a stage to read what it does.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="simB"><svg class="ico"><use href="#i-play"/></svg><span data-t="simulate">Simulate a run</span></button><button class="btn" id="simFail" data-t="simFail">Simulate a failing test</button></div></div>
+ <div class="card pipe"><svg viewBox="0 0 1000 290" id="pipe" role="img" aria-label="Pipeline"></svg></div>
+ <div class="grid g2">
+  <div class="card"><h3><span data-t="timeline">Timeline</span><span class="r" id="tlTotal">0:00</span></h3><div class="gantt" id="gantt"></div></div>
+  <div class="card"><h3 id="stTitle" data-t="stageInfo">Stage detail</h3><div id="stInfo" class="det"></div></div>
+ </div>
+ <div class="card"><h3><span data-t="liveLog">Live log</span><span class="r">log_lines · run #1048</span></h3><div class="log" id="wfLog"></div></div>
+</section>
+
+<!-- TREE -->
+<section class="screen" id="s-tree" data-label="Tree explorer">
+ <div class="hd"><div><h2 data-t="trTitle">Tree explorer: repository → PR → commit → run → step</h2><p data-t="trSub">The whole history as one tree. Expand a branch, select a node to see its record.</p></div>
+  <div style="display:flex;gap:8px"><button class="btn sm" id="expAll" data-t="expandAll">Expand all</button><button class="btn sm" id="colAll" data-t="collapseAll">Collapse all</button></div></div>
+ <div class="grid g21">
+  <div class="card"><div class="tree" id="tree"></div></div>
+  <div class="card det" id="treeDet"></div>
+ </div>
+</section>
+
+<!-- RUNS -->
+<section class="screen" id="s-runs" data-label="Runs">
+ <div class="hd"><div><h2 data-t="runsTitle">Runs</h2><p data-t="runsSub">One row per run of one commit. Click a row for steps, logs and the review.</p></div><div class="chips" id="runFilter"></div></div>
+ <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>#</th><th data-t="colRepo">Repository</th><th>PR</th><th data-t="colCommit">Commit</th><th data-t="colStatus">Status</th><th data-t="colTests">Tests</th><th>A2A</th><th data-t="colDur">Duration</th><th data-t="colCache">Cache</th><th data-t="colWhen">When</th></tr></thead><tbody id="runsBody"></tbody></table></div></div>
+</section>
+
+<!-- RUN DETAIL -->
+<section class="screen" id="s-run" data-label="Run detail">
+ <div class="hd"><div><h2 id="rdTitle">Run #1047</h2><p id="rdSub" class="muted"></p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rerunB" data-t="rerun">Run again</button><button class="btn" id="cancelB" data-t="cancel">Cancel</button><button class="btn" data-go="runs" data-t="back">Back to runs</button></div></div>
+ <div class="grid g4" id="rdKpi"></div>
+ <div class="grid g12">
+  <div class="card"><h3 data-t="steps">Steps</h3><div id="rdSteps" class="gantt"></div></div>
+  <div class="card"><h3 data-t="logs">Logs</h3><div class="tabs" id="rdTabs"></div><div class="log" id="rdLog"></div></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h3 data-t="a2aVerdict">A2A review verdict</h3><div id="rdA2a"></div></div>
+  <div class="card"><h3 data-t="ghStatus">Posted to GitHub</h3><div id="rdGh"></div></div>
+ </div>
+</section>
+
+<!-- PRS -->
+<section class="screen" id="s-prs" data-label="Pull requests">
+ <div class="hd"><div><h2 data-t="prsTitle">Open pull requests</h2><p data-t="prsSub">Synced from GitHub every poll. Two checks per head: local-ci (tests) and a2a-review (AI reviewer).</p></div><button class="btn" id="pollB" data-t="pollNow">Poll GitHub now</button></div>
+ <div class="grid" id="prList"></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="screen" id="s-reviews" data-label="A2A reviews">
+ <div class="hd"><div><h2 data-t="rvTitle">A2A reviews: a second agent checks every PR</h2><p data-t="rvSub">The builder agent wrote the code; a different model reviews the diff and the test result and signs a verdict. It never edits code.</p></div></div>
+ <div class="grid g4" id="rvKpi"></div>
+ <div class="grid g12">
+  <div class="card"><h3 data-t="reviews">Reviews</h3><div id="rvList" class="grid" style="gap:8px"></div></div>
+  <div class="card"><h3 id="rvHead">Review</h3><div id="rvDet"></div></div>
+ </div>
+</section>
+
+<!-- WORKTREES -->
+<section class="screen" id="s-worktrees" data-label="Worktrees">
+ <div class="hd"><div><h2 data-t="wtTitle">Worktrees on disk</h2><p data-t="wtSub">Each run gets a clean folder at the exact commit. Caches are linked, never copied. Removed when the run ends.</p></div></div>
+ <div class="grid g2">
+  <div class="card"><h3>D:\local-ci\wt<span class="r" data-t="wtNow">2 active</span></h3><div class="fs" id="fsTree"></div></div>
+  <div class="card"><h3 data-t="wtLife">Life of a worktree</h3><div id="wtLife" class="gantt"></div><p class="note" data-t="wtNote">Cleanup removes the cache links first, so deleting a worktree can never delete the main checkout's files.</p></div>
+ </div>
+</section>
+
+<!-- MACHINE -->
+<section class="screen" id="s-machine" data-label="Machine">
+ <div class="hd"><div><h2 data-t="mcTitle">Machine: Intel i7-14700K · 28 threads · 32 GB</h2><p data-t="mcSub">Sampled every 15 seconds into machine_samples. RAM decides how many runs fit at once.</p></div></div>
+ <div class="grid g4" id="gauges"></div>
+ <div class="grid g2">
+  <div class="card"><h3><span data-t="slotsT">Slots</span><span class="r" data-t="slotsR">1 slot = 2 cores + 6 GB</span></h3><div class="slots" id="slots"></div></div>
+  <div class="card"><h3 data-t="cpu24">CPU, last 60 minutes</h3><svg viewBox="0 0 500 140" id="spark" style="width:100%;height:auto"></svg></div>
+ </div>
+</section>
+
+<!-- DATABASE -->
+<section class="screen" id="s-database" data-label="Database">
+ <div class="hd"><div><h2 data-t="dbTitle">PostgreSQL: everything is stored</h2><p data-t="dbSub">12 tables. Click a table to see sample rows. Logs are kept 90 days, runs and reviews forever.</p></div><span class="badge s-success">postgres 16 · 127.0.0.1:5455</span></div>
+ <div class="erd" id="er"></div>
+ <div class="card"><h3 id="dbRowsT">runs</h3><div class="scroll" id="dbRows"></div></div>
+</section>
+
+<!-- AUDIT -->
+<section class="screen" id="s-audit" data-label="Audit log">
+ <div class="hd"><div><h2 data-t="auTitle">Audit log</h2><p data-t="auSub">Every action of the engine and every change in settings, newest first. Table: events.</p></div><div class="chips" id="auChips"></div></div>
+ <div class="card" id="auList"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="s-settings" data-label="Settings">
+ <div class="hd"><div><h2 data-t="seTitle">Settings</h2><p data-t="seSub">Per repository, saved in the repos and settings tables. Changes are written to the audit log.</p></div><button class="btn pri" id="saveB" data-t="save">Save</button></div>
+ <div class="grid g21">
+  <div class="card"><h3 data-t="repoCfg">Repository</h3>
+   <div class="form">
+    <label class="full"><span data-t="fRepo">GitHub repository</span><select id="repoSel"><option>acme/shop-web</option><option>acme/billing-api</option></select></label>
+    <label class="full"><span data-t="fPath">Main checkout (cache source)</span><input value="R:\work\shop-web"></label>
+    <label><span data-t="fContext">Status name for tests</span><input value="local-ci"></label>
+    <label><span data-t="fA2aCtx">Status name for review</span><input value="a2a-review"></label>
+    <label><span data-t="fCheck">Check script</span><input value="scripts\check.ps1"></label>
+    <label><span data-t="fBefore">Before check (cmd)</span><input value="cd frontend &amp;&amp; npm run build"></label>
+    <label><span data-t="fPoll">Poll every (minutes)</span><input type="number" value="10"></label>
+    <label><span data-t="fTimeout">Timeout (minutes)</span><input type="number" value="30"></label>
+    <label><span data-t="fModel">Reviewer model</span><select><option>sonnet</option><option>opus</option><option>haiku</option></select></label>
+    <label><span data-t="fAccount">GitHub account</span><input value="your-account"></label>
+   </div></div>
+  <div class="card"><h3 data-t="engine">Engine</h3>
+   <div id="switches"></div>
+   <div class="form" style="margin-top:10px"><label><span data-t="fSlots">Parallel slots</span><select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label><span data-t="fKeep">Keep logs (days)</span><input type="number" value="90"></label></div>
+  </div>
+ </div>
+</section>
+
+<!-- GUIDE -->
+<section class="screen" id="s-guide" data-label="Guide A–Z">
+ <div class="hd"><div><h2 data-t="gdTitle">Guide: A to Z</h2><p data-t="gdSub">How the studio works, in the order things happen.</p></div></div>
+ <div class="acc" id="guide"></div>
+</section>
+
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="modal"><div class="card"><h3 data-t="runNowT">Run now</h3>
+ <div class="form"><label class="full"><span data-t="fRepo">GitHub repository</span><select><option>acme/shop-web</option><option>acme/billing-api</option></select></label>
+ <label class="full"><span>Pull request</span><select><option>#43 Checkout: hard stop on four strict checks</option><option>#41 Search: debounce typing in the box</option><option>#38 Orders: export to CSV</option></select></label></div>
+ <div class="sw"><div><b data-t="forceT">Run even if this commit has a result</b></div><button class="tg on" aria-pressed="true"></button></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="mClose" data-t="cancel">Cancel</button><button class="btn pri" id="mGo" data-t="queueIt">Queue run</button></div></div></div>
+<div class="modal" id="ndv"><div class="card" id="ndvBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- i18n ---------- */
+const T={en:{introTitle:"Local CI Studio: clickable mockup",introText:"Every screen of the planned app on one page. Use the sidebar, click rows, cards, tree nodes and buttons. \"All screens\" stacks every screen below each other. Sample data only.",tagline:"CI + A2A on this PC",sideFoot:"Engine running · 1 of 2 slots busy · next poll in 4:12",live:"Live",searchPh:"Search PR, commit, run…",allScreens:"All screens",oneScreen:"One screen",runNow:"Run now",
+g_watch:"Watch",g_hist:"History",g_sys:"System",
+n_overview:"Overview",n_workflow:"Live workflow",n_tree:"Tree explorer",n_runs:"Runs",n_run:"Run detail",n_prs:"Pull requests",n_reviews:"A2A reviews",n_worktrees:"Worktrees",n_machine:"Machine",n_database:"Database",n_audit:"Audit log",n_settings:"Settings",n_guide:"Guide A–Z",n_canvas:"Workflow canvas",n_mind:"Mind map + focus",mmTitle:"Mind map + focus box",mmSub:"Choose what sits in the middle: one PR, the whole system or one failure. Click any bubble for its details, watch the live strip, or start a focus timer.",mmCenter:"Middle",mmFocus:"Focus tools",mmV1:"One PR / run",mmV2:"Whole system",mmV3:"One failure",mmX1:"A PR in the middle. Around it: worktree, tests, fix attempts, review, GitHub status and logs. Answers: what happened to this PR?",mmX2:"The studio in the middle. Around it: repositories with their PRs, machine, database, agents and schedule. Answers: what is going on right now?",mmX3:"A failed test in the middle. Around it: symptom, evidence, root cause, fix, review and outcome. Answers: why did it fail and how was it fixed?",mmFa:"Click box",mmFb:"Live box",mmFc:"Focus timer",mmXa:"Click any bubble: it opens big in the middle with all its details, and the rest of the map blurs.",mmXb:"A strip above the map that always says what is running now, what comes next and how far it is.",mmXc:"A 25-minute focus timer with today's tasks. Pick one branch and the rest of the map fades out.",mmShow:"Show",mmOn:"On",mmReplay:"Replay",mmNote:"Note",mmNow:"Now",mmNext:"Next",mmIdleTxt:"Finished. Press Replay to watch the map grow again.",mmTimer:"Focus timer",mmStart:"Start",mmPause:"Pause",mmReset:"Reset",mmReady:"ready",mmFocusing:"focusing",mmFocusOn:"Focus on",mmAllBr:"All branches",mmTasks:"Today's tasks",mmExpand:"Open branch",mmCollapse:"Close branch",mmOpenRun:"Open run detail",mmBranch:"Branch",mmNoteTxt:"Note text",noteAdded:"Note added to the branch. The real app saves it in the database.",pngDone:"PNG downloaded.",exportFail:"This preview cannot save files. In the real app PNG and PDF download straight away.",timerDone:"Focus time is over. Take a 5 minute break.",cvTitle:"Workflow canvas: the pipeline as connected nodes",cvSub:"n8n-style. Every step is a node and every arrow carries data. A failed test branches into auto-fix and loops back until it passes or 3 attempts are used. Drag to pan, Ctrl + wheel to zoom, drag a node to move it, click a node to open its input, settings and output.",cvName:"PR check + auto-fix",cvEditor:"Editor",cvExecs:"Executions",cvActive:"Active",cvAdd:"Add node",cvRun:"Execute workflow",cvFit:"Fit",cvFollow:"Follow",cvLog:"Execution log",ndvIn:"Input",ndvOut:"Output",ndvPar:"Parameters",ndvSet:"Settings",ndvTest:"Test step",ndvTable:"Table",noData:"No data yet. Execute the workflow or test this step.",trigIn:"Trigger node: no input. It starts the workflow.",exScn:"Scenario",exAtt:"Fix attempts",exStart:"Started",debug:"Open in editor",palTitle:"Add a node",added:"Node added to the canvas. In the real app you connect it by dragging.",tested:"Step executed with the input shown.",cvDone:"Finished",cvRunning:"Running",sw6:"Auto-fix failing PRs",sw6d:"Classify the failure, fix on the PR branch, run again. Max 3 attempts",sw7:"Never auto-push protected files",sw7d:"Money, live trading and red-list paths get a suggestion only",
+ovTitle:"Every PR checked on this PC, 0 GitHub minutes",ovSub:"Last 14 days across 3 repositories. Click any number, bar or run to open its detail.",sysMap:"System map",sysMapR:"data flowing right now",nowRunning:"Running now",runsPerDay:"Runs per day",passed:"passed",failed:"failed",errored:"error",passRate:"Pass rate",ofRuns:"of 212 runs",durTrend:"Duration per run (minutes)",durTrendR:"warm cache vs fresh install",recentRuns:"Recent runs",seeAll:"See all",colStatus:"Status",colTime:"Time",
+k_runs:"Runs (14 days)",k_pass:"Passed",k_saved:"GitHub minutes saved",k_avg:"Average run",k_rev:"A2A reviews",k_q:"Queue",
+wfTitle:"Live workflow: one PR from detection to cleanup",wfSub:"Ten stages. Each one writes its start, end, exit code and every log line to PostgreSQL. Click a stage to read what it does.",simulate:"Simulate a run",simFail:"Simulate a failing test",timeline:"Timeline",stageInfo:"Stage detail",liveLog:"Live log",
+trTitle:"Tree explorer: repository → PR → commit → run → step",trSub:"The whole history as one tree. Expand a branch, select a node to see its record.",expandAll:"Expand all",collapseAll:"Collapse all",
+runsTitle:"Runs",runsSub:"One row per run of one commit. Click a row for steps, logs and the review.",colRepo:"Repository",colCommit:"Commit",colTests:"Tests",colDur:"Duration",colCache:"Cache",colWhen:"When",all:"All",
+rerun:"Run again",cancel:"Cancel",back:"Back to runs",steps:"Steps",logs:"Logs",a2aVerdict:"A2A review verdict",ghStatus:"Posted to GitHub",
+prsTitle:"Open pull requests",prsSub:"Synced from GitHub every poll. Two checks per head: local-ci (tests) and a2a-review (AI reviewer).",pollNow:"Poll GitHub now",
+rvTitle:"A2A reviews: a second agent checks every PR",rvSub:"The builder agent wrote the code; a different model reviews the diff and the test result and signs a verdict. It never edits code.",reviews:"Reviews",
+wtTitle:"Worktrees on disk",wtSub:"Each run gets a clean folder at the exact commit. Caches are linked, never copied. Removed when the run ends.",wtNow:"2 active",wtLife:"Life of a worktree",wtNote:"Cleanup removes the cache links first, so deleting a worktree can never delete the main checkout's files.",
+mcTitle:"Machine: Intel i7-14700K · 28 threads · 32 GB",mcSub:"Sampled every 15 seconds into machine_samples. RAM decides how many runs fit at once.",slotsT:"Slots",slotsR:"1 slot = 2 cores + 6 GB",cpu24:"CPU, last 60 minutes",
+dbTitle:"PostgreSQL: everything is stored",dbSub:"12 tables. Click a table to see sample rows. Logs are kept 90 days, runs and reviews forever.",
+auTitle:"Audit log",auSub:"Every action of the engine and every change in settings, newest first. Table: events.",
+seTitle:"Settings",seSub:"Per repository, saved in the repos and settings tables. Changes are written to the audit log.",save:"Save",repoCfg:"Repository",engine:"Engine",fRepo:"GitHub repository",fPath:"Main checkout (cache source)",fContext:"Status name for tests",fA2aCtx:"Status name for review",fCheck:"Check script",fBefore:"Before check (cmd)",fPoll:"Poll every (minutes)",fTimeout:"Timeout (minutes)",fModel:"Reviewer model",fAccount:"GitHub account",fSlots:"Parallel slots",fKeep:"Keep logs (days)",
+gdTitle:"Guide: A to Z",gdSub:"How the studio works, in the order things happen.",runNowT:"Run now",forceT:"Run even if this commit has a result",queueIt:"Queue run",
+saved:"Saved. 3 changes written to the events table.",queued:"Run #1049 queued for PR #43. It starts when a slot is free.",polled:"Polled GitHub: 4 open PRs, 1 new head queued.",cancelled:"Run cancelled. Worktree removed, status set to error.",reran:"Run queued again with force.",
+c_cpu:"CPU",c_ram:"RAM",c_disk:"Disk D: free",c_slots:"Slots busy",free:"free",idle:"idle",
+model:"Model",builder:"Builder",reviewer:"Reviewer",verdict:"Verdict",findings:"Findings",duration:"Duration",signed:"Signed",
+sw1:"Run tests on every new PR head",sw1d:"Poll GitHub and queue heads without a result",sw2:"A2A review on every PR",sw2d:"Claude CLI reviews each head after its tests",sw3:"Post a2a-review status to GitHub",sw3d:"Shown as a second check on the PR",sw4:"Pause while the old PowerShell task runs",sw4d:"Respects D:\\local-ci\\run.lock",sw5:"Desktop notification on failure",sw5d:"Windows toast with the failing test"},
+hi:{introTitle:"Local CI Studio: clickable mockup",introText:"बनने वाली app की हर screen एक ही page पर। Sidebar, rows, cards, tree nodes और buttons पर click करें। \"सारी screens\" से हर screen एक के नीचे एक दिखती है। सिर्फ़ sample data।",tagline:"इसी PC पर CI + A2A",sideFoot:"Engine चालू · 2 में से 1 slot व्यस्त · अगली poll 4:12 में",live:"Live",searchPh:"PR, commit, run खोजें…",allScreens:"सारी screens",oneScreen:"एक screen",runNow:"अभी चलाएँ",
+g_watch:"देखें",g_hist:"इतिहास",g_sys:"सिस्टम",
+n_overview:"सारांश",n_workflow:"Live workflow",n_tree:"Tree explorer",n_runs:"Runs",n_run:"Run का ब्योरा",n_prs:"Pull requests",n_reviews:"A2A reviews",n_worktrees:"Worktrees",n_machine:"मशीन",n_database:"Database",n_audit:"Audit log",n_settings:"Settings",n_guide:"Guide A–Z",n_canvas:"Workflow canvas",n_mind:"Mind map + focus",mmTitle:"Mind map + focus box",mmSub:"बीच में क्या दिखे, चुनें: एक PR, पूरा system या एक failure। किसी bubble पर click करके ब्योरा देखें, live पट्टी देखें, या focus timer चलाएँ।",mmCenter:"बीच में",mmFocus:"Focus tools",mmV1:"एक PR / run",mmV2:"पूरा system",mmV3:"एक failure",mmX1:"बीच में एक PR। चारों ओर: worktree, tests, fix कोशिशें, review, GitHub status और logs। जवाब देता है: इस PR के साथ क्या हुआ?",mmX2:"बीच में Studio। चारों ओर: repositories और उनके PR, मशीन, database, agents और schedule। जवाब देता है: अभी क्या चल रहा है?",mmX3:"बीच में fail हुआ test। चारों ओर: लक्षण, सबूत, असली कारण, fix, review और नतीजा। जवाब देता है: क्यों fail हुआ और कैसे ठीक हुआ?",mmFa:"Click box",mmFb:"Live box",mmFc:"Focus timer",mmXa:"किसी भी bubble पर click करें: वह बीच में बड़ा खुलता है, पूरे ब्योरे के साथ, और बाकी map धुंधला हो जाता है।",mmXb:"Map के ऊपर एक पट्टी जो हमेशा बताती है कि अभी क्या चल रहा है, आगे क्या है और कितना हुआ।",mmXc:"25 minute का focus timer और आज के काम। एक branch चुनें, बाकी map हल्का हो जाता है।",mmShow:"दिखाएँ",mmOn:"चालू",mmReplay:"फिर से चलाएँ",mmNote:"Note",mmNow:"अभी",mmNext:"आगे",mmIdleTxt:"पूरा हुआ। Map फिर से बनता देखने के लिए Replay दबाएँ।",mmTimer:"Focus timer",mmStart:"शुरू",mmPause:"रोकें",mmReset:"Reset",mmReady:"तैयार",mmFocusing:"focus चालू",mmFocusOn:"किस पर focus",mmAllBr:"सारी branches",mmTasks:"आज के काम",mmExpand:"Branch खोलें",mmCollapse:"Branch बंद करें",mmOpenRun:"Run का ब्योरा",mmBranch:"Branch",mmNoteTxt:"Note",noteAdded:"Note branch में जुड़ गया। असली app इसे database में save करेगा।",pngDone:"PNG download हो गया।",exportFail:"यह preview file save नहीं कर सकता। असली app में PNG और PDF सीधे download होंगे।",timerDone:"Focus का समय पूरा। 5 minute आराम करें।",cvTitle:"Workflow canvas: जुड़े हुए nodes में पूरी pipeline",cvSub:"n8n जैसा। हर step एक node है और हर तीर data ले जाता है। Test fail हो तो auto-fix की branch चलती है और pass होने तक, या 3 कोशिशों तक, वापस घूमती है। खींचकर canvas हिलाएँ, Ctrl + wheel से zoom, node खींचकर जगह बदलें, node पर click करके उसका input, settings और output देखें।",cvName:"PR check + auto-fix",cvEditor:"Editor",cvExecs:"Executions",cvActive:"चालू",cvAdd:"Node जोड़ें",cvRun:"Workflow चलाएँ",cvFit:"पूरा देखें",cvFollow:"साथ चलें",cvLog:"Execution log",ndvIn:"Input",ndvOut:"Output",ndvPar:"Parameters",ndvSet:"Settings",ndvTest:"यह step चलाएँ",ndvTable:"Table",noData:"अभी data नहीं। Workflow या यह step चलाएँ।",trigIn:"Trigger node: इसका input नहीं होता, यही workflow शुरू करता है।",exScn:"Scenario",exAtt:"Fix कोशिशें",exStart:"शुरू",debug:"Editor में खोलें",palTitle:"Node जोड़ें",added:"Node canvas पर जुड़ गया। असली app में खींचकर जोड़ेंगे।",tested:"दिखाए गए input से step चला।",cvDone:"पूरा",cvRunning:"चल रहा है",sw6:"Fail PR अपने-आप ठीक करें",sw6d:"गलती पहचानें, PR branch पर fix करें, फिर चलाएँ। ज़्यादा से ज़्यादा 3 कोशिश",sw7:"Protected files पर कभी auto-push नहीं",sw7d:"पैसा, live trading और red-list paths पर सिर्फ़ सुझाव",
+ovTitle:"हर PR इसी PC पर जाँचा गया, GitHub के 0 minutes",ovSub:"पिछले 14 दिन, 3 repositories। किसी भी नंबर, bar या run पर click करके ब्योरा खोलें।",sysMap:"System map",sysMapR:"अभी बहता data",nowRunning:"अभी चल रहा है",runsPerDay:"रोज़ के runs",passed:"pass",failed:"fail",errored:"error",passRate:"Pass rate",ofRuns:"212 runs में से",durTrend:"हर run का समय (minutes)",durTrendR:"गरम cache बनाम नया install",recentRuns:"हाल के runs",seeAll:"सब देखें",colStatus:"Status",colTime:"समय",
+k_runs:"Runs (14 दिन)",k_pass:"Pass",k_saved:"बचे GitHub minutes",k_avg:"औसत run",k_rev:"A2A reviews",k_q:"Queue",
+wfTitle:"Live workflow: एक PR, पहचान से सफ़ाई तक",wfSub:"दस stages। हर stage अपनी शुरुआत, अंत, exit code और हर log line PostgreSQL में लिखती है। किसी stage पर click करके जानें वह क्या करती है।",simulate:"Run चलाकर दिखाएँ",simFail:"Fail होता test दिखाएँ",timeline:"Timeline",stageInfo:"Stage का ब्योरा",liveLog:"Live log",
+trTitle:"Tree explorer: repository → PR → commit → run → step",trSub:"पूरा इतिहास एक tree में। Branch खोलें, node चुनकर उसका record देखें।",expandAll:"सब खोलें",collapseAll:"सब बंद",
+runsTitle:"Runs",runsSub:"हर commit के हर run की एक row। Steps, logs और review के लिए row पर click करें।",colRepo:"Repository",colCommit:"Commit",colTests:"Tests",colDur:"समय",colCache:"Cache",colWhen:"कब",all:"सब",
+rerun:"फिर से चलाएँ",cancel:"रद्द करें",back:"Runs पर वापस",steps:"Steps",logs:"Logs",a2aVerdict:"A2A review का फ़ैसला",ghStatus:"GitHub पर भेजा गया",
+prsTitle:"खुले pull requests",prsSub:"हर poll पर GitHub से sync। हर head पर दो checks: local-ci (tests) और a2a-review (AI reviewer)।",pollNow:"अभी GitHub poll करें",
+rvTitle:"A2A reviews: हर PR को दूसरा agent जाँचता है",rvSub:"Code builder agent ने लिखा; दूसरा model diff और test नतीजा पढ़कर signed फ़ैसला देता है। वह code कभी नहीं बदलता।",reviews:"Reviews",
+wtTitle:"Disk पर worktrees",wtSub:"हर run को ठीक उसी commit का साफ़ folder मिलता है। Cache link होते हैं, copy नहीं। Run खत्म होते ही हट जाता है।",wtNow:"2 चालू",wtLife:"एक worktree का जीवन",wtNote:"सफ़ाई में पहले cache links हटते हैं, इसलिए worktree हटाने से main checkout की files कभी नहीं मिटतीं।",
+mcTitle:"मशीन: Intel i7-14700K · 28 threads · 32 GB",mcSub:"हर 15 सेकंड machine_samples में दर्ज। एक साथ कितने runs चलें, यह RAM तय करती है।",slotsT:"Slots",slotsR:"1 slot = 2 cores + 6 GB",cpu24:"CPU, पिछले 60 minute",
+dbTitle:"PostgreSQL: सब कुछ दर्ज होता है",dbSub:"12 tables। Sample rows देखने के लिए table पर click करें। Logs 90 दिन, runs और reviews हमेशा।",
+auTitle:"Audit log",auSub:"Engine का हर काम और settings का हर बदलाव, नया सबसे ऊपर। Table: events।",
+seTitle:"Settings",seSub:"हर repository के लिए, repos और settings tables में। हर बदलाव audit log में दर्ज होता है।",save:"Save करें",repoCfg:"Repository",engine:"Engine",fRepo:"GitHub repository",fPath:"Main checkout (cache का स्रोत)",fContext:"Tests का status नाम",fA2aCtx:"Review का status नाम",fCheck:"Check script",fBefore:"Check से पहले (cmd)",fPoll:"हर कितने minute poll",fTimeout:"Timeout (minutes)",fModel:"Reviewer model",fAccount:"GitHub account",fSlots:"एक साथ slots",fKeep:"Logs कितने दिन रखें",
+gdTitle:"Guide: A से Z",gdSub:"Studio कैसे काम करता है, उसी क्रम में जिसमें चीज़ें होती हैं।",runNowT:"अभी चलाएँ",forceT:"नतीजा होने पर भी फिर चलाएँ",queueIt:"Run queue करें",
+saved:"Save हो गया। 3 बदलाव events table में दर्ज।",queued:"PR #43 के लिए run #1049 queue में। Slot खाली होते ही शुरू होगा।",polled:"GitHub poll हुआ: 4 खुले PR, 1 नया head queue में।",cancelled:"Run रद्द। Worktree हटाया, status error।",reran:"Run फिर से queue में (force)।",
+c_cpu:"CPU",c_ram:"RAM",c_disk:"Disk D: खाली",c_slots:"व्यस्त slots",free:"खाली",idle:"खाली",
+model:"Model",builder:"Builder",reviewer:"Reviewer",verdict:"फ़ैसला",findings:"कमियाँ",duration:"समय",signed:"Signed",
+sw1:"हर नए PR head पर tests",sw1d:"GitHub poll करके बिना नतीजे वाले heads queue करें",sw2:"हर PR पर A2A review",sw2d:"Tests के बाद Claude CLI हर head को review करे",sw3:"GitHub पर a2a-review status भेजें",sw3d:"PR पर दूसरे check की तरह दिखेगा",sw4:"पुराना PowerShell task चले तो रुकें",sw4d:"D:\\local-ci\\run.lock का ध्यान रखता है",sw5:"Fail होने पर desktop notification",sw5d:"Fail हुए test के साथ Windows toast"}};
+let lang="en";
+const t=k=>(T[lang][k]??T.en[k]??k);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- sample data ---------- */
+const STAGES=[
+ {k:"detect",en:"Detect PR",hi:"PR पहचान",d:0.3,cmd:"GET /repos/acme/shop-web/pulls?state=open",enD:"Polls GitHub for open PRs, upserts them in pull_requests, and queues every non-draft head that has no local-ci result yet.",hiD:"GitHub से खुले PRs लेता है, pull_requests में दर्ज करता है, और जिन heads का local-ci नतीजा नहीं है उन्हें queue करता है।",tbl:"pull_requests, runs, events"},
+ {k:"fetch",en:"Fetch head",hi:"Head fetch",d:2,cmd:"git fetch origin pull/43/head",enD:"Downloads only the new commits of the PR into the main checkout's object store. About 1–5 MB with a warm repo.",hiD:"PR के सिर्फ़ नए commits main checkout में लाता है। गरम repo पर 1–5 MB।",tbl:"run_steps, log_lines"},
+ {k:"worktree",en:"Create worktree",hi:"Worktree बनाएँ",d:3,cmd:"git worktree add --detach D:\\local-ci\\wt\\pr-43-d354959 d354959",enD:"Makes a clean folder at the exact commit. No .env, no keys: tests run without secrets.",hiD:"ठीक उसी commit का साफ़ folder। .env या keys नहीं, इसलिए tests बिना secrets चलते हैं।",tbl:"run_steps, worktrees"},
+ {k:"cache",en:"Link caches",hi:"Cache link",d:1,cmd:"mklink /J .venv R:\\work\\shop-web\\.venv",enD:"Links .venv and node_modules from the main checkout when the lock file is identical, so nothing is installed again.",hiD:"Lock file एक जैसी हो तो main checkout से .venv और node_modules link करता है, कुछ दोबारा install नहीं होता।",tbl:"run_steps"},
+ {k:"install",en:"Install deps",hi:"Install",d:0,cmd:"npm ci (only if package-lock.json changed)",enD:"Skipped with a warm cache. Runs npm ci inside the worktree when the PR changes dependencies.",hiD:"गरम cache पर skip। PR dependencies बदले तो worktree में npm ci।",tbl:"run_steps, log_lines"},
+ {k:"build",en:"Build",hi:"Build",d:9,cmd:"cd frontend && npm run build",enD:"Builds the frontend before the tests, the same order as the GitHub workflow, so UI tests find the built files.",hiD:"Tests से पहले frontend build, GitHub workflow जैसा क्रम, ताकि UI tests को build मिले।",tbl:"run_steps, log_lines"},
+ {k:"test",en:"Run tests",hi:"Tests",d:40,cmd:"powershell -File scripts\\check.ps1",enD:"Runs the repository's own check script. Parses passed / failed / skipped counts into the run record.",hiD:"Repository की अपनी check script चलाता है। Pass/fail/skip गिनती run record में।",tbl:"runs, run_steps, log_lines"},
+ {k:"a2a",en:"A2A review",hi:"A2A review",d:14,cmd:"claude -p <review prompt> --model sonnet",enD:"A different model reads the diff and the test result and returns PASS, PASS-with-minors, FAIL or NEEDS-HUMAN with findings.",hiD:"दूसरा model diff और test नतीजा पढ़कर PASS, PASS-with-minors, FAIL या NEEDS-HUMAN और कमियाँ देता है।",tbl:"a2a_reviews, a2a_findings"},
+ {k:"status",en:"Post status",hi:"Status भेजें",d:0.6,cmd:"POST /repos/acme/shop-web/statuses/d354959",enD:"Posts local-ci and a2a-review to the commit. Uses the status API, not Actions, so it works even with Actions billing blocked.",hiD:"Commit पर local-ci और a2a-review भेजता है। Status API, Actions नहीं, इसलिए billing रुका हो तब भी चलता है।",tbl:"status_posts, events"},
+ {k:"cleanup",en:"Clean up",hi:"सफ़ाई",d:1,cmd:"rmdir .venv && git worktree remove --force …",enD:"Unlinks caches first, removes the worktree, prunes git metadata and frees the slot.",hiD:"पहले cache links हटाता है, फिर worktree, git metadata साफ़ करता है और slot खाली करता है।",tbl:"run_steps, events"}];
+const REPOS=["acme/shop-web","acme/billing-api"];
+const PRS=[
+ {n:43,r:0,title:"Checkout: hard stop on four strict checks",by:"builder-agent",sha:"d354959",base:"main",ci:"running",a2a:"pending",upd:"2 min ago",files:6},
+ {n:41,r:0,title:"Search: debounce typing in the box",by:"builder-agent",sha:"9c1e02b",base:"main",ci:"success",a2a:"MINORS",upd:"38 min ago",files:3},
+ {n:38,r:0,title:"Orders: export to CSV",by:"rahul",sha:"5ab7710",base:"main-dev",ci:"failure",a2a:"FAIL",upd:"2 h ago",files:9},
+ {n:17,r:1,title:"Invoices: round paise half-up",by:"builder-agent",sha:"e44a8c3",base:"main",ci:"success",a2a:"HUMAN",upd:"5 h ago",files:4}];
+const RUNS=[
+ {id:1048,r:0,pr:43,sha:"d354959",st:"running",p:null,f:null,s:null,a2a:"pending",dur:"7:12",cache:"warm",when:"now"},
+ {id:1047,r:0,pr:43,sha:"b81d4e0",st:"failure",p:2019,f:7,s:5,a2a:"FAIL",dur:"11:48",cache:"warm",when:"24 min"},
+ {id:1046,r:0,pr:41,sha:"9c1e02b",st:"success",p:2026,f:0,s:5,a2a:"MINORS",dur:"11:30",cache:"warm",when:"38 min"},
+ {id:1045,r:1,pr:17,sha:"e44a8c3",st:"success",p:412,f:0,s:2,a2a:"HUMAN",dur:"3:05",cache:"fresh",when:"5 h"},
+ {id:1044,r:0,pr:38,sha:"5ab7710",st:"failure",p:2022,f:4,s:5,a2a:"FAIL",dur:"13:36",cache:"warm",when:"2 h"},
+ {id:1043,r:0,pr:12,sha:"d41f8fc",st:"success",p:2026,f:0,s:5,a2a:"PASS",dur:"11:31",cache:"warm",when:"1 d"},
+ {id:1042,r:0,pr:2,sha:"340df8d",st:"error",p:null,f:null,s:null,a2a:"—",dur:"0:21",cache:"—",when:"2 d"},
+ {id:1041,r:1,pr:15,sha:"0f9e3aa",st:"success",p:409,f:0,s:2,a2a:"PASS",dur:"6:47",cache:"fresh",when:"2 d"},
+ {id:1040,r:0,pr:7,sha:"5e8cb8e",st:"cancelled",p:null,f:null,s:null,a2a:"—",dur:"4:02",cache:"warm",when:"3 d"}];
+const REVIEWS=[
+ {run:1047,pr:43,v:"FAIL",model:"sonnet",builder:"opus",dur:"3:41",sum:{en:"The new gate blocks orders but the kill switch path skips it: a live order can bypass the four checks.",hi:"नया gate orders रोकता है, पर kill switch वाला रास्ता उसे छोड़ देता है: live order चारों checks से बच सकता है।"},
+  f:[{sev:"high",file:"backend/risk/gate.py",line:88,en:"Gate skipped on the kill-switch path",hi:"Kill-switch रास्ते पर gate छूट जाता है"},{sev:"med",file:"tests/test_gate.py",line:12,en:"No test for the bypass path",hi:"Bypass रास्ते का कोई test नहीं"},{sev:"low",file:"docs/gate.md",line:4,en:"Doc still says three checks",hi:"Doc में अब भी तीन checks लिखा है"}]},
+ {run:1046,pr:41,v:"MINORS",model:"sonnet",builder:"opus",dur:"2:10",sum:{en:"Debounce works and is tested. Two small gaps: no test for Escape, and the 300 ms value is a magic number.",hi:"Debounce ठीक है और tested है। दो छोटी कमियाँ: Escape का test नहीं, और 300 ms सीधा लिखा है।"},
+  f:[{sev:"low",file:"frontend/src/Search.tsx",line:31,en:"Magic number 300 ms",hi:"300 ms सीधा लिखा"},{sev:"low",file:"frontend/src/Search.test.tsx",line:1,en:"Escape key not tested",hi:"Escape key का test नहीं"}]},
+ {run:1045,pr:17,v:"HUMAN",model:"opus",builder:"sonnet",dur:"4:55",sum:{en:"Rounding change touches money totals on every invoice. Correct in tests, but the owner must confirm the rule.",hi:"Rounding बदलाव हर invoice की रक़म छूता है। Tests में सही, पर नियम owner पक्का करें।"},
+  f:[{sev:"med",file:"api/invoice.py",line:140,en:"Money rule change needs the owner's yes",hi:"पैसे के नियम में बदलाव, owner की हाँ चाहिए"}]},
+ {run:1043,pr:12,v:"PASS",model:"sonnet",builder:"opus",dur:"1:58",sum:{en:"Banner shows the provider's own reason. Tests cover both paths. Nothing to fix.",hi:"Banner provider का अपना कारण दिखाता है। दोनों रास्ते tested। कुछ ठीक नहीं करना।"},f:[]}];
+const VNAME={PASS:"PASS",MINORS:"PASS-with-minors",FAIL:"FAIL",HUMAN:"NEEDS-HUMAN",pending:"pending","—":"—"};
+const badge=(s)=>`<span class="badge s-${s}">${esc(s)}</span>`;
+const vbadge=(v)=>v==="pending"||v==="—"?`<span class="badge s-pending">${esc(VNAME[v])}</span>`:`<span class="badge v-${v}">${esc(VNAME[v])}</span>`;
+const L=o=>o[lang]??o.en;
+
+/* ---------- navigation ---------- */
+const NAV=[["g_watch",[["overview","i-home"],["canvas","i-nodes",1],["mind","i-mind"],["workflow","i-flow",1],["tree","i-tree"]]],["g_hist",[["runs","i-runs"],["run","i-log"],["prs","i-pr",4],["reviews","i-ai"]]],["g_sys",[["worktrees","i-wt",2],["machine","i-cpu"],["database","i-db"],["audit","i-log"],["settings","i-set"],["guide","i-book"]]]];
+let cur="overview";
+function renderNav(){$("nav").innerHTML=NAV.map(([g,items])=>`<div class="grp">${esc(t(g))}</div>`+items.map(([k,ic,c])=>`<button data-go="${k}" class="${k===cur?"on":""}"><svg><use href="#${ic}"/></svg>${esc(t("n_"+k))}${c?`<span class="cnt">${c}</span>`:""}</button>`).join("")).join("");
+ $("crumb").innerHTML=`Local CI Studio / <b>${esc(t("n_"+cur))}</b>`}
+function go(k){cur=k;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+k));renderNav();$("side").classList.remove("open");
+ if(!document.body.classList.contains("allmode"))window.scrollTo({top:0,behavior:"smooth"});else $("s-"+k).scrollIntoView({behavior:"smooth"});
+ if(k==="workflow"&&!sim.started)startSim(false);
+ if(k==="mind"&&!mm.played)mmReplay();
+ if(k==="canvas")requestAnimationFrame(()=>{if(!cv.scn)cvRun("fixed");else if(cv.follow)cvFocus(cv.prev||"poll")})}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go)}});
+$("menuB").onclick=()=>$("side").classList.toggle("open");
+$("allB").onclick=()=>{const on=$("content").classList.toggle("allmode");document.body.classList.toggle("allmode",on);$("allB").querySelector("span").textContent=t(on?"oneScreen":"allScreens");$("allB").querySelector("span").dataset.t=on?"oneScreen":"allScreens";setTimeout(cvFit,80)};
+
+/* ---------- toast & modal ---------- */
+let tt;function toast(k){$("toast").textContent=t(k);$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),3200)}
+$("runB").onclick=()=>$("modal").classList.add("on");$("mClose").onclick=()=>$("modal").classList.remove("on");
+$("mGo").onclick=()=>{$("modal").classList.remove("on");toast("queued");addEvent("info","run.queued",{en:"Run #1049 queued for PR #43 (manual, force)",hi:"PR #43 के लिए run #1049 queue (हाथ से, force)"})};
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("modal").classList.remove("on");$("ndv").classList.remove("on");cv.ndv=null;mmClose()}});
+document.querySelectorAll(".tg").forEach(b=>b.onclick=()=>{b.classList.toggle("on");b.setAttribute("aria-pressed",b.classList.contains("on"))});
+
+/* ---------- overview ---------- */
+const DAYS=[[9,1,0],[12,2,0],[14,1,1],[8,2,0],[6,0,0],[3,0,0],[15,3,0],[18,2,1],[16,1,0],[13,4,0],[20,2,0],[4,1,0],[7,0,0],[17,3,1]];
+function renderOverview(){
+ const K=[["k_runs","212","+18%","up","runs"],["k_pass","86%","+4 pts","up","runs"],["k_saved","2,544","≈ $15 / ₹1.3k","up","machine"],["k_avg","11:32","−1:40","up","run"],["k_rev","198","31 FAIL · 9 human","dn","reviews"],["k_q","1","1 running","up","workflow"]];
+ $("kpis").innerHTML=K.slice(0,4).map((k,i)=>`<div class="card kpi ${i===2?"acc":""}" data-go="${k[4]}" style="cursor:pointer"><span>${esc(t(k[0]))}</span><b class="cnt-up" data-v="${esc(k[1])}">${esc(k[1])}</b><span class="d ${k[3]}">${esc(k[2])}</span></div>`).join("");
+ const mx=Math.max(...DAYS.map(d=>d[0]+d[1]+d[2]));
+ $("bars").innerHTML=DAYS.map((d,i)=>`<div class="c" data-go="runs" data-tip="${d[0]} ${t("passed")} · ${d[1]} ${t("failed")} · ${d[2]} ${t("errored")}"><i style="height:${d[0]/mx*100}%;background:var(--ok);animation-delay:${i*40}ms"></i><i style="height:${d[1]/mx*100}%;background:var(--bad);animation-delay:${i*40+100}ms"></i><i style="height:${d[2]/mx*100}%;background:var(--warn);animation-delay:${i*40+150}ms"></i></div>`).join("");
+ $("barsX").innerHTML=DAYS.map((d,i)=>`<span>${i%2?"":(i+1)+" Dec"}</span>`).join("");
+ $("donut").style.background="conic-gradient(var(--ok) 0 86%,var(--bad) 86% 96%,var(--warn) 96% 100%)";
+ $("donutLeg").innerHTML=[["passed","182","--ok"],["failed","22","--bad"],["errored","8","--warn"],["k_rev","198","--a2a"]].map(x=>`<div><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(${x[2]});margin-inline-end:6px"></i>${esc(t(x[0]))}: <b>${x[1]}</b></div>`).join("");
+ $("recent").innerHTML=RUNS.slice(0,6).map(r=>`<tr data-run="${r.id}"><td class="mono">${r.id}</td><td>#${r.pr}</td><td>${badge(r.st)}</td><td>${vbadge(r.a2a)}</td><td class="muted">${esc(r.when)}</td></tr>`).join("");
+ const pts=[13.6,12.9,14.1,11.8,12.2,6.9,11.6,11.4,12.0,3.1,11.5,11.3,11.9,7.2],fresh=[0,0,0,0,0,1,0,0,0,1,0,0,0,1];
+ const W=500,H=150,P=24,sx=i=>P+i*(W-2*P)/(pts.length-1),sy=v=>H-P-(v/16)*(H-2*P);
+ $("line").innerHTML=[0,5,10,15].map(v=>`<line x1="${P}" x2="${W-P}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="2" y="${sy(v)+4}" font-size="10" fill="var(--mute)">${v}</text>`).join("")+
+  `<path d="${pts.map((v,i)=>(i?"L":"M")+sx(i)+" "+sy(v)).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.4s" fill="freeze"/></path>`+
+  pts.map((v,i)=>`<circle cx="${sx(i)}" cy="${sy(v)}" r="4" fill="${fresh[i]?"var(--info)":"var(--acc)"}"><title>${v} min ${fresh[i]?"(fresh / small repo)":"(warm cache)"}</title></circle>`).join("");
+ renderNow();renderMpOv();
+}
+function renderNow(){const s=sim.stage,st=STAGES[Math.max(0,Math.min(9,s))];
+ $("nowCard").innerHTML=`<div style="display:grid;gap:10px"><div><b>#43 ${esc(PRS[0].title)}</b><div class="small muted mono">acme/shop-web · d354959 · main</div></div>
+ <div class="meter"><i style="width:${Math.round((Math.max(0,s)+ (sim.done?1:0.5))/10*100)}%"></i></div>
+ <div class="small">${esc(t("stageInfo"))}: <b>${esc(L(st))}</b> · ${Math.max(0,s)+1}/10</div>
+ <div class="small muted mono">${esc(st.cmd)}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-go="workflow">${esc(t("n_workflow"))}</button><button class="btn sm" data-run="1048">${esc(t("n_run"))}</button></div></div>`}
+function renderMap(){
+ const N=[["gh",30,40,"GitHub","PRs · commit statuses"],["eng",330,40,"Studio engine","scheduler · queue · 2 slots"],["wt",630,40,"Worktrees","D:\\local-ci\\wt"],["pg",330,200,"PostgreSQL","12 tables · 1.2 M log lines"],["ai",630,200,"A2A reviewer","claude -p · sonnet"],["ui",30,200,"This dashboard","live over SSE"]];
+ const P=[["gh","eng","M230 70 H330","pk"],["eng","wt","M530 70 H630","pk"],["wt","ai","M730 100 V200","pk2"],["ai","eng","M630 230 Q560 160 530 110","pk2"],["eng","pg","M430 100 V200","pk3"],["pg","ui","M330 230 H230","pk3"],["eng","gh","M330 85 Q280 120 230 85","pk"]];
+ $("sysmap").innerHTML=P.map((p,i)=>`<path id="mp${i}" d="${p[2]}"/>`).join("")+P.map((p,i)=>[0,1].map(j=>`<circle r="5" class="${p[3]}"><animateMotion dur="${2.2+i*.25}s" begin="${j*1.1+i*.2}s" repeatCount="indefinite"><mpath href="#mp${i}"/></animateMotion></circle>`).join("")).join("")+
+  N.map(n=>`<g class="nd ${n[0]==="eng"?"hot":""}" data-go="${{gh:"prs",eng:"workflow",wt:"worktrees",pg:"database",ai:"reviews",ui:"overview"}[n[0]]}" style="cursor:pointer"><rect x="${n[1]}" y="${n[2]}" width="200" height="60" rx="10"/><text x="${n[1]+14}" y="${n[2]+26}">${esc(n[3])}</text><text class="sub" x="${n[1]+14}" y="${n[2]+45}">${esc(n[4])}</text></g>`).join("")}
+
+/* ---------- workflow simulation ---------- */
+const sim={stage:-1,started:false,done:false,fail:false,timer:null,elapsed:0,dur:[]};
+const POS=STAGES.map((s,i)=>i<5?{x:100+i*200,y:80}:{x:100+(9-i)*200,y:220});
+function renderPipe(){const s=sim.stage;
+ let h="";for(let i=0;i<9;i++){const a=POS[i],b=POS[i+1];const d=i===4?`M${a.x+30} ${a.y} C${a.x+110} ${a.y} ${b.x+110} ${b.y} ${b.x+30} ${b.y}`:`M${a.x+(a.y===80?30:-30)} ${a.y} L${b.x+(a.y===80?-30:30)} ${b.y}`;
+  const cls=i<s||(sim.done&&i<9)?"done":i===s?"act":"";h+=`<path class="edge ${cls}" d="${d}"/>`}
+ h+=STAGES.map((st,i)=>{const p=POS[i];const state=sim.fail&&i===6&&s>=6?"fail":i<s||sim.done?"done":i===s?"act":"";
+  const sub=sim.dur[i]!=null?fmt(sim.dur[i]):i===s?"…":"";
+  return `<g class="st ${state}" data-stage="${i}" tabindex="0"><circle class="halo" cx="${p.x}" cy="${p.y}" r="30"/><circle class="ring" cx="${p.x}" cy="${p.y}" r="28"/><text class="num" x="${p.x}" y="${p.y+5}">${state==="done"?"✓":state==="fail"?"✕":i+1}</text><text x="${p.x}" y="${p.y+50}">${esc(L(st))}</text><text class="t2" x="${p.x}" y="${p.y+65}">${esc(sub)}</text></g>`}).join("");
+ $("pipe").innerHTML=h;
+ const total=STAGES.reduce((a,b)=>a+b.d,0);let acc=0;
+ $("gantt").innerHTML=STAGES.map((st,i)=>{const left=acc/total*100;acc+=st.d;const w=st.d/total*100;const shown=i<s||sim.done?w:i===s?w*0.6:0;
+  return `<div class="gr"><span>${esc(L(st))}</span><div class="tr"><i class="${i===s&&!sim.done?"act":i===7?"a2a":""}" style="left:${left}%;width:${shown}%;${sim.fail&&i===6&&s>6?"background:var(--bad)":""}"></i></div><span class="muted mono">${sim.dur[i]!=null?fmt(sim.dur[i]):""}</span></div>`}).join("");
+ $("tlTotal").textContent=fmt(sim.elapsed);renderNow()}
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function stageInfo(i){const st=STAGES[i];$("stInfo").innerHTML=`<h3 style="margin-bottom:8px">${esc(L(st))}</h3><p style="margin:0 0 10px">${esc(lang==="hi"?st.hiD:st.enD)}</p><dl><dt>${lang==="hi"?"Command":"Command"}</dt><dd class="mono">${esc(st.cmd)}</dd><dt>Tables</dt><dd class="mono">${esc(st.tbl)}</dd><dt>${esc(t("duration"))}</dt><dd>${st.d?("~"+fmt(st.d*17)):"0:00 (skipped)"}</dd></dl>`}
+$("pipe").addEventListener("click",e=>{const g=e.target.closest("[data-stage]");if(g)stageInfo(+g.dataset.stage)});
+$("pipe").addEventListener("keydown",e=>{const g=e.target.closest("[data-stage]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();stageInfo(+g.dataset.stage)}});
+const LOGS={detect:[["st","poll acme/shop-web: 4 open PRs"],["","PR 43 d354959 has no local-ci status → queued as run #1048"]],fetch:[["","git fetch origin pull/43/head"],["ok","received 37 objects, 41.2 KiB"]],worktree:[["","Preparing worktree (detached HEAD d354959)"],["ok","D:\\local-ci\\wt\\pr-43-d354959 ready"]],cache:[["","Junction created for .venv <<===>> R:\\work\\shop-web\\.venv"],["ok","package-lock.json identical → node_modules linked (warm cache)"]],install:[["wn","skipped: warm cache"]],build:[["","> tsc --noEmit && vite build"],["","✓ 134 modules transformed."],["ok","✓ built in 334ms"]],test:[["","== backend tests (pytest)"],["","tests/test_gate.py ............................ [ 12%]"],["","tests/test_orders.py ........................... [ 48%]"],["","tests/test_ui_smoke.py .... [ 99%]"],["ok","2026 passed, 5 skipped in 681.74s"]],a2a:[["ai","reviewer: sonnet · builder: opus (different models ✓)"],["ai","reading diff: 6 files, +214 −37"],["ai","verdict: PASS-with-minors · 2 findings · signed"]],status:[["","POST statuses local-ci=success \"passed in 11.5 min (warm cache)\""],["","POST statuses a2a-review=success \"PASS-with-minors, 2 findings\""]],cleanup:[["","rmdir .venv, rmdir frontend\\node_modules"],["ok","worktree removed, slot 1 free"]]};
+function logLine(el,cls,txt){const d=document.createElement("div");const ts=new Date().toTimeString().slice(0,8);d.innerHTML=`<span class="ts">${ts}</span> <span class="${cls}">${esc(txt)}</span>`;el.appendChild(d);el.scrollTop=el.scrollHeight}
+function startSim(fail){clearInterval(sim.timer);Object.assign(sim,{stage:0,started:true,done:false,fail,elapsed:0,dur:[]});$("wfLog").innerHTML="";let into=0,li=0;stageInfo(0);
+ sim.timer=setInterval(()=>{const st=STAGES[sim.stage];sim.elapsed+=st.d?st.d*17/8:0.4;into++;
+  const lines=fail&&st.k==="test"?[["","== backend tests (pytest)"],["","tests/test_gate.py ......F.....F [ 12%]"],["er","FAILED tests/test_gate.py::test_kill_switch_path - AssertionError"],["er","2 failed, 2024 passed, 5 skipped in 690.10s"]]:fail&&st.k==="a2a"?[["ai","verdict: FAIL · 1 high finding · signed"]]:fail&&st.k==="status"?[["er","POST statuses local-ci=failure \"2 failed\""]]:LOGS[st.k];
+  if(li<lines.length&&into%2===1){logLine($("wfLog"),lines[li][0],`[${st.k}] `+lines[li][1]);li++}
+  if(into>=Math.max(2,lines.length*2)){sim.dur[sim.stage]=st.d*17;sim.stage++;into=0;li=0;
+   if(sim.stage>=STAGES.length){sim.stage=9;sim.done=true;clearInterval(sim.timer);logLine($("wfLog"),fail?"er":"ok",fail?"run #1048 finished: failure":"run #1048 finished: success in "+fmt(sim.elapsed))}else stageInfo(sim.stage)}
+  renderPipe()},420);renderPipe()}
+$("simB").onclick=()=>startSim(false);$("simFail").onclick=()=>startSim(true);
+
+/* ---------- tree ---------- */
+const TREE=[];
+let tsel=null;
+function trNode(n,path){const has=n.kids&&n.kids.length;return `<li class="${n.open?"open":""} ${has?"":"lf"}" data-p="${path}"><div class="row ${tsel===path?"sel":""}" tabindex="0"><svg class="car"><use href="#i-chev"/></svg><span class="kind">${n.k}</span><span style="flex:1">${esc(n.name)}</span>${n.st?badge(n.st):""}</div>${has?`<ul><div>${n.kids.map((c,i)=>trNode(c,path+"."+i)).join("")}</div></ul>`:""}</li>`}
+function getNode(p){return p.split(".").reduce((n,i,j)=>j===0?TREE[+i]:n.kids[+i],null)}
+function renderTree(){const q=$("q").value.trim().toLowerCase();$("tree").innerHTML=`<ul>${TREE.map((n,i)=>trNode(n,String(i))).join("")}</ul>`;
+ if(q)$("tree").querySelectorAll(".row").forEach(r=>{if(r.textContent.toLowerCase().includes(q))r.style.boxShadow="inset 3px 0 0 var(--acc)"});
+ const n=tsel?getNode(tsel):TREE[0];$("treeDet").innerHTML=`<h3><span class="kind" style="font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px">${n.k}</span> ${esc(n.name)}</h3><dl>${Object.entries(n.meta||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd class="${/sha|head|command|path/.test(k)?"mono":""}">${esc(v)}</dd>`).join("")}</dl>${n.k==="run"?`<p><button class="btn sm" data-run="${n.name.replace(/\D/g,"")}">${esc(t("n_run"))}</button></p>`:""}<p class="note">${lang==="hi"?"Record: ":"Record: "}${{repo:"repos",pr:"pull_requests",commit:"runs.head_sha",run:"runs",step:"run_steps"}[n.k]}</p>`}
+$("tree").addEventListener("click",e=>{const li=e.target.closest("li");if(!li)return;const n=getNode(li.dataset.p);if(e.target.closest(".car")||n.kids?.length&&tsel===li.dataset.p){n.open=!n.open}tsel=li.dataset.p;if(n.kids?.length&&!e.target.closest(".car"))n.open=true;renderTree()});
+$("tree").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.target.click()}});
+const setAll=(n,v)=>{n.open=v;(n.kids||[]).forEach(c=>setAll(c,v))};
+$("expAll").onclick=()=>{TREE.forEach(n=>setAll(n,true));renderTree()};$("colAll").onclick=()=>{TREE.forEach(n=>setAll(n,false));renderTree()};
+
+/* ---------- runs & run detail ---------- */
+let rf="all";
+function renderRuns(){const F=["all","queued","running","success","failure","error","cancelled"];$("runFilter").innerHTML=F.map(f=>`<button class="chip ${rf===f?"on":""}" data-f="${f}">${esc(f==="all"?t("all"):f)}</button>`).join("");
+ const q=$("q").value.trim().toLowerCase();
+ $("runsBody").innerHTML=RUNS.filter(r=>(rf==="all"||r.st===rf)&&(!q||(r.sha+r.pr+r.id+REPOS[r.r]).toLowerCase().includes(q))).map(r=>`<tr data-run="${r.id}"><td class="mono">${r.id}</td><td>${esc(REPOS[r.r])}</td><td>#${r.pr}</td><td class="mono">${r.sha}</td><td>${badge(r.st)}</td><td>${r.p!=null?`<span class="up">${r.p}</span> / <span class="${r.f?"dn":"muted"}">${r.f}</span> / <span class="muted">${r.s}</span>`:"—"}</td><td>${vbadge(r.a2a)}</td><td class="mono">${r.dur}</td><td>${esc(r.cache)}</td><td class="muted">${esc(r.when)}</td></tr>`).join("")}
+$("runFilter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){rf=b.dataset.f;renderRuns()}});
+document.addEventListener("click",e=>{const r=e.target.closest("[data-run]");if(r&&!e.target.closest("[data-go]")){openRun(+r.dataset.run)}});
+let rd=1047,rdTab="test";
+function openRun(id){rd=id;renderRun();go("run")}
+function renderRun(){const r=RUNS.find(x=>x.id===rd)||RUNS[1];const p=PRS.find(x=>x.n===r.pr)||{title:"Live-feed banner: show the provider's own reason"};
+ $("rdTitle").textContent=`Run #${r.id}`;$("rdSub").innerHTML=`${esc(REPOS[r.r])} · PR #${r.pr} ${esc(p.title)} · <span class="mono">${r.sha}</span> · ${badge(r.st)}`;
+ $("rdKpi").innerHTML=[[t("colStatus"),r.st],[t("colTests"),r.p!=null?`${r.p} / ${r.f} / ${r.s}`:"—"],["A2A",VNAME[r.a2a]],[t("colDur"),r.dur]].map(k=>`<div class="card kpi"><span>${esc(k[0])}</span><b style="font-size:22px">${esc(k[1])}</b></div>`).join("");
+ const tot=STAGES.reduce((a,b)=>a+b.d,0);let acc=0;
+ $("rdSteps").innerHTML=STAGES.map((s,i)=>{const l=acc/tot*100;acc+=s.d;const failHere=r.st==="failure"&&i===6;return `<div class="gr" style="cursor:pointer" data-tab="${s.k}"><span>${esc(L(s))}</span><div class="tr"><i class="${i===7?"a2a":""}" style="left:${l}%;width:${Math.max(.8,s.d/tot*100)}%;${failHere?"background:var(--bad)":""}"></i></div><span class="muted mono">${s.d?fmt(s.d*17):"skip"}</span></div>`}).join("");
+ $("rdTabs").innerHTML=STAGES.map(s=>`<button class="${rdTab===s.k?"on":""}" data-tab="${s.k}">${esc(L(s))}</button>`).join("");
+ $("rdLog").innerHTML="";const lines=r.st==="failure"&&rdTab==="test"?[["","== backend tests (pytest)"],["er","FAILED tests/test_gate.py::test_kill_switch_path - AssertionError: order placed"],["er","7 failed, 2019 passed, 5 skipped in 701.2s"],["er","== failed: pytest"]]:LOGS[rdTab];lines.forEach(l=>logLine($("rdLog"),l[0],l[1]));
+ const rv=REVIEWS.find(x=>x.run===r.id);
+ $("rdA2a").innerHTML=rv?reviewHtml(rv):`<p class="muted">${r.a2a==="pending"?"Waiting for tests to finish…":"No review for this run."}</p>`;
+ $("rdGh").innerHTML=`<table><thead><tr><th>Context</th><th>State</th><th>${lang==="hi"?"विवरण":"Description"}</th></tr></thead><tbody>
+  <tr><td class="mono">local-ci</td><td>${badge(r.st==="running"?"pending":r.st==="success"?"success":r.st==="cancelled"?"error":r.st)}</td><td class="small">${r.st==="success"?"passed in "+r.dur+" ("+r.cache+" cache)":r.st==="failure"?r.f+" failed":"running on the local machine"}</td></tr>
+  <tr><td class="mono">a2a-review</td><td>${badge(r.a2a==="PASS"||r.a2a==="MINORS"?"success":r.a2a==="pending"||r.a2a==="—"?"pending":"failure")}</td><td class="small">${esc(VNAME[r.a2a])}</td></tr></tbody></table><p class="note">status_posts · ${lang==="hi"?"हर post का जवाब भी दर्ज":"every post and GitHub's reply are stored"}</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){rdTab=b.dataset.tab;renderRun()}});
+$("rerunB").onclick=()=>toast("reran");$("cancelB").onclick=()=>toast("cancelled");
+function reviewHtml(rv){return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">${vbadge(rv.v)}<span class="small muted">${esc(t("builder"))}: <b>${rv.builder}</b> → ${esc(t("reviewer"))}: <b>${rv.model}</b> · ${rv.dur} · ${esc(t("signed"))} ✓</span></div><p style="margin:0 0 8px">${esc(L(rv.sum))}</p>${rv.f.map(f=>`<div class="fd ${f.sev}"><b>${esc(L(f))}</b><span class="small muted mono">${esc(f.file)}:${f.line} · ${f.sev}</span></div>`).join("")||`<p class="muted small">${lang==="hi"?"कोई कमी नहीं":"No findings"}</p>`}`}
+
+/* ---------- PRs ---------- */
+function renderPrs(){$("prList").innerHTML=PRS.map(p=>`<div class="pr" data-run="${RUNS.find(r=>r.pr===p.n)?.id||1047}"><span class="n">#${p.n}</span><div><b>${esc(p.title)}</b><div class="small muted">${esc(REPOS[p.r])} · ${esc(p.by)} · <span class="mono">${p.sha}</span> → ${esc(p.base)} · ${esc(p.upd)}</div></div><div style="display:grid;gap:4px;justify-items:end"><span class="small">local-ci ${badge(p.ci)}</span><span class="small">a2a-review ${vbadge(p.a2a)}</span></div></div>`).join("")}
+$("pollB").onclick=()=>{toast("polled");addEvent("info","github.poll",{en:"Polled acme/shop-web: 4 open PRs, 1 head queued",hi:"acme/shop-web poll: 4 खुले PR, 1 head queue"})};
+
+/* ---------- reviews ---------- */
+let rvSel=0;
+function renderReviews(){const c={PASS:0,MINORS:0,FAIL:0,HUMAN:0};REVIEWS.forEach(r=>c[r.v]++);
+ $("rvKpi").innerHTML=[["PASS","PASS",141],["MINORS","PASS-with-minors",17],["FAIL","FAIL",31],["HUMAN","NEEDS-HUMAN",9]].map(k=>`<div class="card kpi"><span>${k[1]}</span><b>${k[2]}</b><span class="badge v-${k[0]}" style="justify-self:start">${Math.round(k[2]/198*100)}%</span></div>`).join("");
+ $("rvList").innerHTML=REVIEWS.map((r,i)=>`<div class="pr" data-rv="${i}" style="${i===rvSel?"border-color:var(--acc)":""}"><span class="n">#${r.pr}</span><div><b>run #${r.run}</b><div class="small muted">${r.builder} → ${r.model} · ${r.dur}</div></div>${vbadge(r.v)}</div>`).join("");
+ const r=REVIEWS[rvSel];$("rvHead").textContent=`PR #${r.pr} · run #${r.run}`;$("rvDet").innerHTML=reviewHtml(r)+`<div class="log" style="height:150px;margin-top:10px"><div><span class="ai">--- signed verdict ---</span></div><div>repo=acme/shop-web pr=${r.pr} head=${RUNS.find(x=>x.id===r.run)?.sha} verdict=${VNAME[r.v]} model=${r.model}</div><div class="ts">sig=ed25519:7f3a…c91e</div></div>`}
+$("rvList").addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(b){rvSel=+b.dataset.rv;renderReviews()}});
+
+/* ---------- worktrees ---------- */
+function renderWt(){const act=RUNS.filter(r=>r.st==="running"),qd=RUNS.filter(r=>r.st==="queued").length;
+ $("fsTree").innerHTML=`<div>D:\\local-ci\\</div><div>├── wt\\</div>`+(act.length?act.map((r,i)=>{const last=i===act.length-1,b=last?"    ":"│   ",rp=REPO_PATH[r.r];return `<div>│   ${last?"└──":"├──"} <b>pr-${r.pr}-${r.sha}\\</b> <span class="badge s-running">run #${r.id}</span></div><div>│   ${b}├── <span class="j">.venv → ${esc(rp)}\\.venv</span> <span class="d">(junction)</span></div><div>│   ${b}├── backend\\ · tests\\ · scripts\\</div><div>│   ${b}└── <span class="j">frontend\\node_modules → ${esc(rp)}\\frontend\\node_modules</span></div>`}).join(""):`<div>│   <span class="d">(${lang==="hi"?"खाली":"empty"})</span></div>`)+`<div>├── logs\\ <span class="d">(files mirror; the DB is the record)</span></div><div>└── run.lock <span class="d">${act.length?"pid 18244 · "+act.length+" run(s)":"free"}${qd?" · "+qd+" queued":""}</span></div>`;
+ const S=[["fetch",0,4],["worktree add",4,8],["link caches",8,10],["build",10,22],["tests",22,82],["A2A review",82,95],["status",95,96],["cleanup",96,100]];
+ $("wtLife").innerHTML=S.map(s=>`<div class="gr"><span>${s[0]}</span><div class="tr"><i class="${s[0]==="A2A review"?"a2a":""}" style="left:${s[1]}%;width:${s[2]-s[1]}%"></i></div><span class="muted small">${s[2]-s[1]}%</span></div>`).join("")}
+
+/* ---------- machine ---------- */
+let cpuHist=Array.from({length:60},(_,i)=>30+20*Math.sin(i/6)+Math.random()*15);
+function gauge(lbl,val,txt,c){return `<div class="card" style="text-align:center"><div class="gauge" style="background:conic-gradient(var(${c}) 0 ${val}%,var(--line) ${val}% 100%)"><div><span><b>${esc(txt)}</b><span class="small muted">${esc(lbl)}</span></span></div></div></div>`}
+function renderMachine(){const act=RUNS.filter(r=>r.st==="running"),ram=+(6.4+act.length*5.9).toFixed(1),cpu=Math.min(98,Math.round(cpuHist[59]*(0.5+act.length*0.4)));$("gauges").innerHTML=gauge(t("c_cpu"),cpu,cpu+"%","--acc")+gauge(t("c_ram"),Math.round(ram/32*100),ram+" GB","--info")+gauge(t("c_disk"),88,"431 GB","--ok")+gauge(t("c_slots"),Math.round(act.length/MP.slots*100),act.length+" / "+MP.slots,"--a2a");
+ $("slots").innerHTML=[0,1,2,3].map(i=>{const r=act[i],use=i<MP.slots;return `<div class="slot ${r?"busy":""}" style="${use?"":"opacity:.45;border-style:dashed"}" ${r?`data-run="${r.id}"`:""}><b>Slot ${i+1}</b>${r?`<span class="badge s-running">run #${r.id}</span><div class="small">PR #${r.pr} · ${esc(r.dur)}</div>`:`<span class="small muted">${esc(use?t("idle"):(lang==="hi"?"RAM 64 GB पर":"needs 64 GB RAM"))}</span>`}</div>`}).join("");
+ const W=500,H=140;$("spark").innerHTML=`<path d="M0 ${H} ${cpuHist.map((v,i)=>"L"+(i*W/59)+" "+(H-v/100*H)).join(" ")} L${W} ${H} Z" fill="var(--acc-soft)"/><path d="${cpuHist.map((v,i)=>(i?"L":"M")+(i*W/59)+" "+(H-v/100*H)).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2"/>`}
+setInterval(()=>{cpuHist.push(Math.max(5,Math.min(98,cpuHist[59]+(Math.random()-.5)*18)));cpuHist.shift();if(cur==="machine"||document.body.classList.contains("allmode"))renderMachine()},2000);
+
+/* ---------- database ---------- */
+const DB=[["repos","2",["id serial","full_name text","path text","context text","check_script text","poll_min int","a2a_auto bool"],"pk"],["pull_requests","61",["id serial","repo_id → repos","number int","title text","head_sha text","is_draft bool","state text"]],["runs","1,048",["id bigserial","repo_id → repos","pr_number int","head_sha text","status text","tests_passed int","a2a_verdict text","duration_ms int"]],["run_steps","10,480",["id bigserial","run_id → runs","key text","status text","started_at timestamptz","exit_code int"]],["log_lines","1.2 M",["id bigserial","run_id → runs","step_key text","ts timestamptz","stream text","line text"]],["a2a_reviews","198",["id bigserial","run_id → runs","model text","builder_model text","verdict text","summary text","signature text"]],["a2a_findings","412",["id bigserial","review_id → a2a_reviews","severity text","file text","line int","title text"]],["status_posts","2,071",["id bigserial","run_id → runs","context text","state text","http_code int","posted_at timestamptz"]],["events","9,833",["id bigserial","ts timestamptz","level text","type text","run_id → runs","message text","data jsonb"]],["machine_samples","80,640",["ts timestamptz","cpu real","mem_used_gb real","disk_free_gb real","active_runs int"]],["fix_attempts","37",["id bigserial","run_id → runs","attempt int","failure_kind text","model text","fix_sha text","result text"]],["settings","14",["key text","value jsonb","updated_at timestamptz"]]];
+const ROWS={fix_attempts:[["id","run_id","attempt","kind","model","fix_sha","result"],[37,1048,1,"bug","opus","7a1c2e9","tests pass"],[36,1031,3,"bug","opus","c4e8a70","stopped → human"],[35,1031,2,"bug","opus","b03f5d1","still failing"],[34,1029,1,"flaky","—","—","rerun passed"]],runs:[["id","pr","head_sha","status","tests","a2a_verdict","duration"],...RUNS.slice(0,5).map(r=>[r.id,r.pr,r.sha,r.st,r.p??"—",VNAME[r.a2a],r.dur])],a2a_reviews:[["id","run_id","model","verdict","findings"],...REVIEWS.map((r,i)=>[198-i,r.run,r.model,VNAME[r.v],r.f.length])],log_lines:[["id","run_id","step","line"],[1204511,1048,"test","2026 passed, 5 skipped"],[1204510,1048,"test","tests/test_ui_smoke.py ...."],[1204509,1048,"build","✓ built in 334ms"],[1204508,1048,"cache","node_modules linked (warm cache)"]],events:[["id","ts","type","message"],[9833,"11:15:56","status.posted","local-ci=pending on d354959"],[9832,"11:15:55","run.started","run #1048 PR 43"],[9831,"11:15:54","github.poll","4 open PRs"]]};
+let dbSel="runs";
+function renderDb(){$("er").innerHTML=DB.map(d=>`<div class="tbl ${d[0]===dbSel?"sel":""}" data-tbl="${d[0]}"><h4>${d[0]}<span>${d[1]} rows</span></h4><ul>${d[2].map((c,i)=>`<li class="${i===0?"pk":c.includes("→")?"fk":""}">${esc(c)}</li>`).join("")}</ul></div>`).join("");
+ const rows=ROWS[dbSel]||[["column","type"],...DB.find(d=>d[0]===dbSel)[2].map(c=>c.split(" "))];$("dbRowsT").textContent=dbSel;
+ $("dbRows").innerHTML=`<table><thead><tr>${rows[0].map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td class="mono">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+$("er").addEventListener("click",e=>{const b=e.target.closest("[data-tbl]");if(b){dbSel=b.dataset.tbl;renderDb()}});
+
+/* ---------- audit ---------- */
+const EV=[["info","status.posted",{en:"local-ci=pending on d354959 (PR 43)",hi:"d354959 पर local-ci=pending (PR 43)"},"11:15:56"],["info","run.started",{en:"Run #1048 started in slot 1",hi:"Run #1048 slot 1 में शुरू"},"11:15:55"],["info","github.poll",{en:"acme/shop-web: 4 open PRs, 1 new head",hi:"acme/shop-web: 4 खुले PR, 1 नया head"},"11:15:54"],["warn","a2a.verdict",{en:"PR 43 b81d4e0: FAIL, 1 high finding",hi:"PR 43 b81d4e0: FAIL, 1 गंभीर कमी"},"10:52:10"],["error","run.failed",{en:"Run #1047: 7 tests failed",hi:"Run #1047: 7 tests fail"},"10:48:31"],["info","settings.changed",{en:"poll_min 15 → 10 (acme/shop-web)",hi:"poll_min 15 → 10 (acme/shop-web)"},"09:02:44"],["warn","lock.legacy",{en:"Old PowerShell runner held run.lock, poll skipped",hi:"पुराने PowerShell runner के पास run.lock था, poll छोड़ी"},"08:40:00"],["error","run.error",{en:"Run #1042: fetch failed (network)",hi:"Run #1042: fetch fail (network)"},"yesterday"]];
+let au="all";const LV={info:"var(--info)",warn:"var(--warn)",error:"var(--bad)"};
+function renderAudit(){$("auChips").innerHTML=["all","info","warn","error"].map(f=>`<button class="chip ${au===f?"on":""}" data-au="${f}">${esc(f==="all"?t("all"):f)}</button>`).join("");
+ $("auList").innerHTML=EV.filter(e=>au==="all"||e[0]===au).map(e=>`<div class="ev"><span class="muted mono small">${esc(e[3])}</span><span class="lv" style="background:${LV[e[0]]}"></span><span class="ty mono small">${esc(e[1])}</span><span>${esc(L(e[2]))}</span></div>`).join("")}
+$("auChips").addEventListener("click",e=>{const b=e.target.closest("[data-au]");if(b){au=b.dataset.au;renderAudit()}});
+function addEvent(lv,ty,msg){EV.unshift([lv,ty,msg,new Date().toTimeString().slice(0,8)]);renderAudit()}
+
+/* ---------- settings ---------- */
+function renderSettings(){$("switches").innerHTML=[["sw1",1],["sw2",1],["sw6",1],["sw7",1],["sw3",1],["sw4",1],["sw5",0]].map(s=>`<div class="sw"><div><b>${esc(t(s[0]))}</b><p>${esc(t(s[0]+"d"))}</p></div><button class="tg ${s[1]?"on":""}" aria-pressed="${!!s[1]}" aria-label="${esc(t(s[0]))}"></button></div>`).join("");
+ $("switches").querySelectorAll(".tg").forEach(b=>b.onclick=()=>{b.classList.toggle("on");b.setAttribute("aria-pressed",b.classList.contains("on"))})}
+$("saveB").onclick=()=>{toast("saved");addEvent("info","settings.changed",{en:"3 settings saved for acme/shop-web",hi:"acme/shop-web की 3 settings save"})};
+
+/* ---------- guide ---------- */
+const G=[["A","Architecture","ढाँचा","One Node.js service with three parts: a scheduler that polls GitHub, a runner with N slots, and a web server with a live (SSE) feed. PostgreSQL holds every record; the dashboard only reads it.","एक Node.js service, तीन हिस्से: GitHub poll करने वाला scheduler, N slots वाला runner, और live (SSE) feed वाला web server। हर record PostgreSQL में; dashboard सिर्फ़ पढ़ता है।"],
+["B","Before-check build","Check से पहले build","A fresh worktree has no build output, so the frontend is built before the tests, the same order as the GitHub workflow.","नए worktree में build नहीं होता, इसलिए tests से पहले frontend build होता है, GitHub workflow जैसा।"],
+["C","Caches","Cache","The main checkout is the cache: .venv and node_modules are linked with junctions when lock files match. Nothing is copied or changed.","Main checkout ही cache है: lock files मिलें तो .venv और node_modules junction से link। कुछ copy या बदलता नहीं।"],
+["D","Database","Database","11 tables: repos, pull_requests, runs, run_steps, log_lines, a2a_reviews, a2a_findings, status_posts, events, machine_samples, fix_attempts, settings. Logs older than the keep-days setting are deleted nightly.","12 tables। Keep-days से पुराने logs रोज़ रात हटते हैं।"],
+["E","Events and audit","Events और audit","Every poll, queue, start, finish, status post, verdict and settings change is one row in events, with JSON details.","हर poll, queue, start, finish, status post, verdict और settings बदलाव events में एक row, JSON ब्योरे के साथ।"],
+["F","Failure handling","Failure में क्या","A failing test posts local-ci=failure with the first failing test. A crash or timeout posts error. Cancel kills the process tree and cleans up.","Fail test पर local-ci=failure पहले fail test के साथ। Crash या timeout पर error। Cancel पूरा process tree रोककर सफ़ाई करता है।"],
+["G","GitHub statuses","GitHub statuses","Two contexts per head: local-ci and a2a-review. Posted with the commit status API, which is not part of Actions billing.","हर head पर दो contexts: local-ci और a2a-review। Commit status API से, जो Actions billing का हिस्सा नहीं।"],
+["H","Heads and re-runs","Heads और re-run","A head with a final result is not run again unless you press Run again (force). A new commit is a new head and runs automatically.","नतीजे वाला head फिर नहीं चलता जब तक Run again (force) न दबाएँ। नया commit = नया head, अपने-आप चलता है।"],
+["I","Auto-fix loop","Auto-fix loop","When tests fail, a small model classifies the failure. Flaky: only the failed tests run again. Stale cache: fresh install, then build again. Real bug: if attempts are left, a fixer agent (a different model from the reviewer) fixes the code in its own worktree, proves the failing tests now pass, and pushes to the PR branch. The new head runs the whole pipeline again. After 3 attempts, or the same error twice, it stops and asks a human.","Tests fail हों तो छोटा model गलती पहचानता है। Flaky: सिर्फ़ fail tests फिर चलते हैं। पुराना cache: नया install, फिर build। असली bug: कोशिश बाकी हो तो fixer agent (reviewer से अलग model) अपने worktree में code ठीक करता है, fail tests अब pass साबित करता है और PR branch पर push करता है। नया head पूरी pipeline फिर चलाता है। 3 कोशिश के बाद, या एक ही गलती दो बार आए तो, रुककर इंसान से पूछता है।"],
+["L","Lock with the old runner","पुराने runner के साथ lock","The studio honours D:\\local-ci\\run.lock, so it never runs at the same time as the old PowerShell task.","Studio D:\\local-ci\\run.lock मानता है, इसलिए पुराने PowerShell task के साथ कभी एक साथ नहीं चलता।"],
+["M","Mind map + focus","Mind map + focus","One page that shows the work as a mind map. The middle can be one PR, the whole system or one failure. Focus styles: a click box with full details, a live strip that says what runs now, and a focus timer that fades all branches but one. Notes can be added to any branch, and the map exports to PNG or PDF.","एक page जो काम को mind map की तरह दिखाता है। बीच में एक PR, पूरा system या एक failure हो सकता है। Focus के तरीके: पूरा ब्योरा दिखाने वाला click box, अभी क्या चल रहा है बताने वाली live पट्टी, और focus timer जो एक branch छोड़कर बाकी हल्की कर देता है। किसी भी branch पर note जोड़ सकते हैं, और map PNG या PDF में export होता है।"],
+["N","Node canvas (n8n-style)","Node canvas (n8n जैसा)","The workflow canvas shows the same pipeline as nodes. Each node keeps the input, parameters, settings (retry on fail, max tries, on error) and output of its last execution. Executions lists past runs; open one to replay it on the canvas.","Workflow canvas वही pipeline nodes में दिखाता है। हर node पिछले execution का input, parameters, settings (retry on fail, max tries, on error) और output रखता है। Executions में पुराने runs हैं; किसी को खोलकर canvas पर फिर से चलता देखें।"],
+["Q","Queue: many PRs at once","Queue: एक साथ कई PRs","When 4, 10 or 20 PRs are open, every new head waits in one queue. Slots (2 on this PC) take runs in turn: auto-fix reruns first, then each repository in turn, then the oldest push. GitHub shows \"queued, position N of M\" meanwhile. A new commit replaces the old run. The Multi-PR queue screen plays the whole day so you can see who waits, who runs and when all are checked.","जब 4, 10 या 20 PR खुले हों, हर नया head एक ही queue में रुकता है। Slots (इस PC पर 2) बारी-बारी runs लेते हैं: पहले auto-fix reruns, फिर हर repository की बारी, फिर सबसे पुराना push। तब तक GitHub पर \"queued, position N of M\" दिखता है। नया commit पुराने run की जगह लेता है। Multi-PR queue screen पूरा दिन चलाकर दिखाती है कि कौन रुका, कौन चला और सब कब पूरे हुए।"],
+["R","Review (A2A)","Review (A2A)","After tests, a different model than the builder reads the diff and the test summary and returns a signed verdict with findings. It has read-only tools and never pushes.","Tests के बाद builder से अलग model diff और test सार पढ़कर signed फ़ैसला और कमियाँ देता है। Read-only tools, कभी push नहीं।"],
+["S","Safety","सुरक्षा","Worktrees have no .env or keys. Only PRs from the repository itself run; forks never run on this PC. Dashboard listens on 127.0.0.1 only.","Worktrees में .env या keys नहीं। सिर्फ़ repository के अपने PRs; forks इस PC पर कभी नहीं। Dashboard सिर्फ़ 127.0.0.1 पर।"],
+["T","Troubleshooting","समस्या हल","Status stuck on pending: the PC was off or the run crashed; it is retried on the next poll. Tests fail only here: compare the cache column, then re-run with a fresh install.","Status pending पर अटका: PC बंद था या run crash; अगली poll पर फिर चलेगा। Tests सिर्फ़ यहाँ fail: cache column देखें, फिर fresh install से चलाएँ।"],
+["W","Worktrees","Worktrees","One clean folder per run at the exact commit, removed at the end. Links are removed first so the main checkout is never touched.","हर run का ठीक उसी commit पर साफ़ folder, अंत में हटता है। पहले links हटते हैं, main checkout को कुछ नहीं होता।"],
+["Z","Zero GitHub minutes","GitHub के zero minutes","Nothing runs on GitHub Actions. The overview shows the minutes a hosted runner would have billed for the same work.","GitHub Actions पर कुछ नहीं चलता। Overview दिखाता है कि hosted runner उसी काम के कितने minutes लेता।"]];
+function renderGuide(){$("guide").innerHTML=G.map((g,i)=>`<details ${i<2?"open":""}><summary><span class="letter">${g[0]}</span>${esc(lang==="hi"?g[2]:g[1])}</summary><div class="b"><p>${esc(lang==="hi"?g[4]:g[3])}</p></div></details>`).join("")}
+
+/* ---------- n8n-style canvas ---------- */
+const S=80;
+const CN=[
+ {id:"poll",x:40,y:260,ic:"⏱",en:"Every 10 min",hi:"हर 10 minute",sub:"Schedule trigger",trig:1},
+ {id:"prs",x:220,y:260,ic:"GH",en:"Get open PRs",hi:"खुले PR लें",sub:"GitHub API"},
+ {id:"new",x:400,y:260,ic:"⧩",en:"New heads only",hi:"सिर्फ़ नए heads",sub:"Filter"},
+ {id:"wt",x:580,y:260,ic:"⎇",en:"Create worktree",hi:"Worktree बनाएँ",sub:"git worktree add"},
+ {id:"cache",x:760,y:260,ic:"⛓",en:"Link caches",hi:"Cache link",sub:"mklink /J"},
+ {id:"build",x:940,y:260,ic:"⚒",en:"Build",hi:"Build",sub:"npm run build"},
+ {id:"test",x:1120,y:260,ic:"✓",en:"Run tests",hi:"Tests चलाएँ",sub:"check.ps1"},
+ {id:"ifok",x:1300,y:260,ic:"IF",en:"Tests passed?",hi:"Tests pass?",sub:"IF",kind:"if",outs:["true","false"]},
+ {id:"a2a",x:1500,y:120,ic:"AI",en:"A2A review",hi:"A2A review",sub:"claude · sonnet",kind:"ai"},
+ {id:"verdict",x:1680,y:120,ic:"SW",en:"Verdict",hi:"फ़ैसला",sub:"Switch",kind:"if",outs:["PASS","HUMAN","FAIL"]},
+ {id:"post",x:1880,y:40,ic:"GH",en:"Post statuses",hi:"Status भेजें",sub:"commit status API"},
+ {id:"human",x:2080,y:300,ic:"!",en:"Needs human",hi:"इंसान देखे",sub:"notify + status",kind:"hum"},
+ {id:"clean",x:2280,y:200,ic:"⌫",en:"Clean up",hi:"सफ़ाई",sub:"worktree remove"},
+ {id:"classify",x:1500,y:430,ic:"AI",en:"Classify failure",hi:"गलती पहचानें",sub:"flaky · env · bug",kind:"ai"},
+ {id:"type",x:1680,y:430,ic:"SW",en:"Failure type",hi:"गलती का प्रकार",sub:"Switch",kind:"if",outs:["flaky","env","bug"]},
+ {id:"rerun",x:1880,y:330,ic:"↻",en:"Re-run failed",hi:"Fail tests फिर",sub:"pytest --lf"},
+ {id:"reinst",x:1880,y:450,ic:"⟲",en:"Fresh install",hi:"नया install",sub:"drop cache · npm ci"},
+ {id:"tries",x:1880,y:580,ic:"IF",en:"Attempts left?",hi:"कोशिश बाकी?",sub:"IF · max 3",kind:"if",outs:["yes","no"]},
+ {id:"fix",x:2080,y:580,ic:"AI",en:"Fix agent",hi:"Fix agent",sub:"claude · opus",kind:"ai"},
+ {id:"push",x:2280,y:580,ic:"↑",en:"Push fix to PR",hi:"PR पर fix push",sub:"PR branch · no force"}];
+const CE=[["poll","prs"],["prs","new"],["new","wt"],["wt","cache"],["cache","build"],["build","test"],["test","ifok"],
+ ["ifok","a2a",0],["ifok","classify",1],["a2a","verdict"],["verdict","post",0],["verdict","human",1],["verdict","tries",2],
+ ["post","clean"],["human","clean"],["classify","type"],["type","rerun",0],["type","reinst",1],["type","tries",2],
+ ["rerun","ifok",0,"up",64],["reinst","build",0,"low",270],["tries","fix",0],["tries","human",1],["fix","push"],["push","test",0,"low",90]];
+const SCN={fixed:{en:"Auto-fixed (1 try)",hi:"अपने-आप ठीक (1 कोशिश)",p:"poll prs new wt cache build test! ifok classify type tries fix push test ifok a2a verdict post clean"},
+ flaky:{en:"Flaky test",hi:"Flaky test",p:"poll prs new wt cache build test! ifok classify type rerun ifok a2a verdict post clean"},
+ env:{en:"Stale cache",hi:"पुराना cache",p:"poll prs new wt cache build test! ifok classify type reinst build test ifok a2a verdict post clean"},
+ a2afail:{en:"Review FAIL → fix",hi:"Review FAIL → fix",p:"poll prs new wt cache build test ifok a2a verdict tries fix push test ifok a2a verdict post clean"},
+ human:{en:"3 tries → human",hi:"3 कोशिश → इंसान",p:"poll prs new wt cache build test! ifok classify type tries fix push test! ifok classify type tries fix push test! ifok classify type tries fix push test! ifok classify type tries human clean"},
+ clean:{en:"Clean pass",hi:"सीधा pass",p:"poll prs new wt cache build test ifok a2a verdict post clean"}};
+const EXS=[{id:2291,s:"fixed",st:"ok",att:1,dur:"18:42",when:"11:15"},{id:2290,s:"a2afail",st:"ok",att:1,dur:"21:05",when:"10:52"},{id:2289,s:"human",st:"human",att:3,dur:"46:10",when:"09:30"},{id:2288,s:"flaky",st:"ok",att:0,dur:"12:58",when:"08:40"},{id:2287,s:"env",st:"ok",att:0,dur:"14:20",when:"yesterday"},{id:2286,s:"clean",st:"ok",att:0,dur:"11:31",when:"yesterday"}];
+const NOTE={en:["Auto-fix rules","Max 3 attempts, then Needs human","Never delete, skip or loosen a test","Protected paths: suggestion only, no push","Push to the PR branch only; never main, never force","Fixer model is never the reviewer model"],hi:["Auto-fix के नियम","ज़्यादा से ज़्यादा 3 कोशिश, फिर इंसान","Test कभी हटाना, skip या ढीला नहीं","Protected files: सिर्फ़ सुझाव, push नहीं","सिर्फ़ PR branch पर push; main या force कभी नहीं","Fix करने वाला model ≠ review करने वाला"]};
+const PAR={poll:[["Rule","Every 10 minutes"],["Also on","PR opened / new commit (webhook, optional)"]],prs:[["Repository","acme/shop-web"],["State","open"],["Skip drafts","yes"]],new:[["Keep when","no final local-ci status on the head"],["Forks","never run"]],wt:[["Command","git worktree add --detach <path> <sha>"],["Root","D:\\local-ci\\wt"]],cache:[["Link",".venv, frontend\\node_modules"],["Only when","package-lock.json hash is equal"]],build:[["Command","cd frontend && npm run build"]],test:[["Command","powershell -File scripts\\check.ps1"],["Timeout","30 min"]],ifok:[["Condition","{{ $json.failed }} == 0"]],a2a:[["Model","sonnet"],["Tools","read-only"],["Prompt","Review the diff and the test summary, return a signed verdict"]],verdict:[["Routes","PASS · NEEDS-HUMAN · FAIL"]],post:[["Contexts","local-ci, a2a-review"],["API","POST /repos/{repo}/statuses/{sha}"]],clean:[["Order","remove junctions → worktree remove → prune"]],human:[["Notify","Windows toast + PR comment"],["Status","a2a-review = NEEDS-HUMAN"]],classify:[["Model","haiku"],["Input","failing tests + traceback only, not the full log"],["Classes","flaky · env · bug"]],type:[["Routes","flaky · env · bug"]],rerun:[["Command","pytest --lf"],["Passes on retry","mark as flaky"]],reinst:[["Steps","remove junctions · npm ci · new venv"]],tries:[["Condition","{{ $json.attempt }} < 3"],["Same error twice","stop early"]],fix:[["Model","opus (not the reviewer)"],["Where","its own worktree on the PR branch"],["Must","make failing tests pass, keep all others green"],["Never","delete, skip or loosen tests"],["Protected paths","suggestion only, no push"]],push:[["Target","PR head branch only"],["Force push","never"],["Merge","never"]]};
+const PAL=[["Triggers",["Schedule","GitHub webhook","Manual"]],["Git",["Create worktree","Fetch PR head","Push to branch"]],["Run",["Shell command","PowerShell script","Docker container"]],["AI",["Claude review","Claude fix","Classify failure"]],["Flow",["IF","Switch","Wait","Loop over items","Merge"]],["Output",["GitHub status","PR comment","Windows toast","Write to Postgres"]]];
+const cv={x:0,y:0,k:.75,follow:true,st:{},cnt:{},ec:{},act:-1,i:0,att:0,prev:null,head:"d354959",scn:null,steps:[],view:"table",ntab:"par",ndv:null,added:0};
+const cnm=id=>CN.find(n=>n.id===id);
+const outY=n=>{const c=(n.outs||[0]).length;return c===1?[40]:c===2?[26,54]:[16,40,64]};
+function ePath(e){const a=cnm(e[0]),b=cnm(e[1]);const sx=a.x+S,sy=a.y+outY(a)[e[2]||0],tx=b.x,ty=b.y+40;
+ if(!e[3]){const dx=Math.max(50,(tx-sx)/2),c1=sx+dx,c2=tx-dx;return {d:`M${sx} ${sy} C${c1} ${sy} ${c2} ${ty} ${tx} ${ty}`,mx:(sx+3*c1+3*c2+tx)/8,my:(sy+3*sy+3*ty+ty)/8,sx,sy,back:false}}
+ const y=e[3]==="low"?Math.max(sy,ty)+e[4]:Math.min(sy,ty)-e[4],m=(sx+tx)/2;
+ return {d:`M${sx} ${sy} C${sx+110} ${sy} ${sx+110} ${y} ${m} ${y} S${tx-90} ${ty} ${tx} ${ty}`,mx:m,my:y,sx,sy,back:true}}
+function renderCanvas(){const g=$("cvg");if(!g)return;const nt=NOTE[lang]||NOTE.en;
+ let h=`<g class="note" transform="translate(40 470)"><rect width="420" height="180" rx="8"/><text class="nth" x="16" y="30">${esc(nt[0])}</text>${nt.slice(1).map((l,i)=>`<text class="ntl" x="16" y="${58+i*26}">• ${esc(l)}</text>`).join("")}</g>`;
+ CE.forEach((e,i)=>{const p=ePath(e),c=cv.ec[i]||0,a=cnm(e[0]);
+  h+=`<path class="ce ${p.back?"loop":""} ${c?"on":""} ${cv.act===i?"act":""}" d="${p.d}" marker-end="url(#cvArr)"/>`;
+  if(a.outs)h+=`<text class="cel" x="${p.sx+9}" y="${p.sy-6}">${esc(a.outs[e[2]||0])}</text>`;
+  if(p.back)h+=`<text class="cel" x="${(p.mx+p.sx)/2}" y="${p.my-7}" text-anchor="middle">${esc(e[0]==="push"?(lang==="hi"?"नया head → tests फिर से":"new head → run tests again"):(lang==="hi"?"फिर से":"retry"))}</text>`;
+  if(c)h+=`<g transform="translate(${p.mx} ${p.my+(p.back?16:-10)})"><rect class="cecb" x="-30" y="-10" width="60" height="18" rx="9"/><text class="cec" text-anchor="middle" y="3">${c} item${c>1?"s":""}</text></g>`});
+ CN.forEach(n=>{const st=cv.st[n.id]||"",c=cv.cnt[n.id]||0;
+  const box=n.trig?`<path class="box" d="M40 0H68a12 12 0 0 1 12 12V68a12 12 0 0 1-12 12H40A40 40 0 0 1 40 0z"/>`:`<rect class="box" width="80" height="80" rx="12"/>`;
+  const bdg=st==="success"?`<circle class="bk ok" cx="78" cy="2" r="10"/><text class="bkt" x="78" y="6">✓</text>`:st==="error"?`<circle class="bk er" cx="78" cy="2" r="10"/><text class="bkt" x="78" y="6">!</text>`:st==="warn"?`<circle class="bk wn" cx="78" cy="2" r="10"/><text class="bkt" x="78" y="6">!</text>`:"";
+  const sub=n.id==="tries"&&c?`IF · ${cv.att}/3 used`:n.sub;
+  h+=`<g class="cn ${st} ${n.kind||""} ${n.trig?"trig":""}" data-node="${n.id}" transform="translate(${n.x} ${n.y})" tabindex="0" role="button" aria-label="${esc(L(n))}">${box}${st==="running"?`<rect class="spin" x="-5" y="-5" width="90" height="90" rx="16" pathLength="100"/>`:""}<text class="ic" x="40" y="${n.ic.length>1?47:49}">${esc(n.ic)}</text>${n.trig?"":`<circle class="port" cx="0" cy="40" r="5"/>`}${outY(n).map(y=>`<circle class="port" cx="80" cy="${y}" r="5"/>`).join("")}${bdg}${c>1?`<rect class="cpill" x="-16" y="-12" width="32" height="18" rx="9"/><text class="cpt" x="0" y="1">×${c}</text>`:""}<text class="lb" x="40" y="102">${esc(L(n))}</text><text class="sb" x="40" y="118">${esc(sub)}</text></g>`});
+ g.innerHTML=h;applyT()}
+function applyT(){const g=$("cvg");if(!g)return;g.style.transform=`translate(${cv.x}px,${cv.y}px) scale(${cv.k})`;$("cvZoom").textContent=Math.round(cv.k*100)+"%"}
+const CW=$("cvWrap");
+let pd=null;
+function cvFocus(id){if(pd)return;const r=CW.getBoundingClientRect();if(!r.width)return;const n=cnm(id);cv.x=r.width/2-(n.x+40)*cv.k;cv.y=r.height/2-(n.y+60)*cv.k;applyT()}
+function cvFit(){const r=CW.getBoundingClientRect();if(!r.width)return;const bw=2440,bh=830;cv.k=Math.min(r.width/bw,r.height/bh);cv.x=(r.width-bw*cv.k)/2;cv.y=(r.height-bh*cv.k)/2+8;applyT()}
+function zoomBy(f,px,py){const r=CW.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const k2=Math.min(1.6,Math.max(.25,cv.k*f));cv.x=px-(px-cv.x)*k2/cv.k;cv.y=py-(py-cv.y)*k2/cv.k;cv.k=k2;applyT()}
+CW.addEventListener("pointerdown",e=>{if(e.target.closest(".cvtools,.cvpal"))return;const g=e.target.closest("[data-node]");pd={x:e.clientX,y:e.clientY,node:g?g.dataset.node:null,moved:false,ox:cv.x,oy:cv.y};if(g){const n=cnm(pd.node);pd.nx=n.x;pd.ny=n.y}CW.setPointerCapture(e.pointerId);CW.classList.add("drag")});
+CW.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>4)pd.moved=true;if(!pd.moved)return;
+ if(pd.node){const n=cnm(pd.node);n.x=Math.round((pd.nx+dx/cv.k)/10)*10;n.y=Math.round((pd.ny+dy/cv.k)/10)*10;renderCanvas()}else{cv.x=pd.ox+dx;cv.y=pd.oy+dy;applyT()}});
+CW.addEventListener("pointerup",()=>{const p=pd;pd=null;CW.classList.remove("drag");if(p&&!p.moved&&p.node)openNdv(p.node)});
+CW.addEventListener("pointercancel",()=>{pd=null;CW.classList.remove("drag")});
+CW.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=CW.getBoundingClientRect();zoomBy(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+CW.addEventListener("keydown",e=>{const g=e.target.closest("[data-node]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openNdv(g.dataset.node)}});
+$("cvZi").onclick=()=>zoomBy(1.2);$("cvZo").onclick=()=>zoomBy(1/1.2);
+$("cvFitB").onclick=()=>{cv.follow=false;$("cvFol").classList.remove("on");cvFit()};
+$("cvFol").onclick=()=>{cv.follow=!cv.follow;$("cvFol").classList.toggle("on",cv.follow);if(cv.follow){cv.k=.75;cvFocus(cv.prev||"poll")}};
+function nlog(id,fail,next){switch(id){
+ case"poll":return["st","schedule fired (every 10 min)"];case"prs":return["","GET /repos/acme/shop-web/pulls → 4 open PRs"];
+ case"new":return["","1 new head: PR 43 d354959 (no local-ci status)"];case"wt":return["ok","git worktree add D:\\local-ci\\wt\\pr-43-d354959"];
+ case"cache":return["ok",".venv + node_modules linked (warm cache)"];case"build":return["ok","vite build ✓ 334 ms"];
+ case"test":return fail?["er",`head ${cv.head}: 2 failed, 2024 passed · tests/test_gate.py::test_kill_switch_path`]:["ok",`head ${cv.head}: 2026 passed, 5 skipped`];
+ case"ifok":return["",next==="a2a"?"→ true":"→ false"];
+ case"classify":return["ai",{flaky:"flaky: test_ws_reconnect failed once, passes on retry (confidence 0.88)",env:"env: ModuleNotFoundError after lock change → stale cache (0.93)",bug:"real bug: backend/risk/gate.py:88 skips the gate on the kill-switch path (0.91)"}[cv.kind]||"bug"];
+ case"type":return["","→ "+cv.kind];case"tries":return next==="fix"?["",`attempt ${cv.att+1} of 3 allowed`]:["wn","3 of 3 attempts used → stop"];
+ case"fix":return["ai",`attempt ${cv.att}: opus wrote a fix (1 file, +6 −1) · failing tests pass in its worktree · no test touched`];
+ case"push":return["ok",`pushed ${cv.head} to the PR branch (no force) · local-ci=pending`];
+ case"a2a":return["ai","sonnet reviewing the diff (builder opus ≠ reviewer sonnet ✓)"];
+ case"verdict":return[cv.verdict==="PASS"?"ok":"wn","verdict: "+cv.verdict+(cv.verdict==="FAIL"?" · 1 high finding → fix":"")];
+ case"post":return["ok","local-ci=success · a2a-review=success"];case"human":return["wn","stopped · a2a-review=NEEDS-HUMAN · owner notified"];
+ case"rerun":return["ok","pytest --lf → 2 passed · marked flaky"];case"reinst":return["ok","cache dropped · npm ci in 41 s"];
+ case"clean":return["ok","junctions removed · worktree removed · slot free"]}return["",id]}
+function cvRun(k){clearTimeout(cv.tm);Object.assign(cv,{scn:k,st:{},cnt:{},ec:{},act:-1,i:0,att:0,prev:null,head:"d354959",kind:null,verdict:null,steps:SCN[k].p.split(" ")});$("cvLog").innerHTML="";renderCvExtras();renderCanvas();cvStep()}
+function cvStep(){const P=cv.steps;
+ if(cv.i>=P.length){cv.act=-1;renderCanvas();const hum=P.includes("human");logLine($("cvLog"),hum?"wn":"ok",`execution finished: ${hum?"needs human":"success"} · fix attempts ${cv.att}`);$("cvStat").textContent=t("cvDone")+" · "+(hum?"NEEDS-HUMAN":"success");return}
+ const raw=P[cv.i],id=raw.replace("!",""),fail=raw.endsWith("!"),next=(P[cv.i+1]||"").replace("!","");
+ if(cv.prev){const ei=CE.findIndex(e=>e[0]===cv.prev&&e[1]===id);cv.act=ei;if(ei>=0)cv.ec[ei]=(cv.ec[ei]||0)+1}
+ const KIND={rerun:"flaky",reinst:"env",tries:"bug"};if(id==="classify")cv.kind=KIND[(P[cv.i+2]||"")];if(id==="verdict")cv.verdict={post:"PASS",human:"NEEDS-HUMAN",tries:"FAIL"}[next];
+ cv.st[id]="running";cv.cnt[id]=(cv.cnt[id]||0)+1;$("cvStat").textContent=t("cvRunning")+" · "+L(cnm(id));
+ if(cv.follow)cvFocus(id);renderCanvas();if(cv.ndv)renderNdv();
+ cv.tm=setTimeout(()=>{if(id==="fix")cv.att++;if(id==="push")cv.head=["7a1c2e9","b03f5d1","c4e8a70"][cv.att-1]||cv.head;cv.st[id]=fail?"error":id==="human"?"warn":"success";
+  const [c,txt]=nlog(id,fail,next);logLine($("cvLog"),c,`[${cnm(id).en}] ${txt}`);cv.prev=id;cv.i++;cv.act=-1;renderCanvas();if(cv.ndv)renderNdv();cv.tm=setTimeout(cvStep,110)},{test:900,fix:1100,a2a:750,classify:600}[id]||380)}
+function ndOut(id){const h=cv.head;switch(id){
+ case"poll":return{fired_at:"2026-12-14T11:15:00+05:30",mode:"schedule"};
+ case"prs":return PRS.filter(p=>p.r===0).map(p=>({number:p.n,title:p.title,head:p.sha,base:p.base}));
+ case"new":return[{number:43,head:"d354959",reason:"no local-ci status"}];
+ case"wt":return{path:"D:\\local-ci\\wt\\pr-43-d354959",head:"d354959",detached:true};
+ case"cache":return{venv:"junction",node_modules:"junction",lock_equal:true};case"build":return{exit_code:0,ms:334};
+ case"test":return cv.st.test==="error"?{head:h,passed:2024,failed:2,skipped:5,first_failure:"tests/test_gate.py::test_kill_switch_path"}:{head:h,passed:2026,failed:0,skipped:5,seconds:681};
+ case"ifok":return{branch:cv.st.test==="error"?"false":"true"};
+ case"classify":return{kind:cv.kind||"bug",confidence:.91,evidence:"backend/risk/gate.py:88"};case"type":return{route:cv.kind||"bug"};
+ case"tries":return{attempt:cv.att,max:3,allowed:cv.att<3};
+ case"fix":return{attempt:cv.att,model:"opus",files:1,added:6,removed:1,failing_tests_now:"pass",tests_touched:0,protected_paths:false};
+ case"push":return{branch:"pr-43",sha:h,force:false};case"a2a":return{model:"sonnet",builder:"opus",findings:cv.verdict==="FAIL"?1:0};
+ case"verdict":return{verdict:cv.verdict||"PASS"};case"post":return[{context:"local-ci",state:"success"},{context:"a2a-review",state:"success"}];
+ case"human":return{status:"a2a-review=NEEDS-HUMAN",notified:"owner",attempts:3};case"rerun":return{rerun:2,passed:2,flaky:"test_ws_reconnect"};
+ case"reinst":return{cache:"dropped",npm_ci_s:41};case"clean":return{worktree:"removed",slot:"free"}}return{ok:true}}
+function dataView(d){if(!d)return`<p class="muted small">${esc(t("noData"))}</p>`;
+ if(cv.view==="json")return`<pre class="log" style="height:auto;max-height:360px;margin:0">${esc(JSON.stringify(d,null,2))}</pre>`;
+ const rows=Array.isArray(d)?d:[d],ks=[...new Set(rows.flatMap(Object.keys))];
+ return`<div class="scroll"><table class="small"><thead><tr>${ks.map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${ks.map(k=>`<td class="mono">${esc(r[k]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function settingsHtml(n){const rt=["prs","post","push"].includes(n.id);
+ return[["Retry on fail","Run the step again if it errors",rt],["Always output data","Pass an empty item when there is no output",false],["Continue on fail","Let the workflow go on with an error item",n.id==="test"]].map(([a,b,on])=>`<div class="sw"><div><b>${a}</b><p>${b}</p></div><button class="tg ${on?"on":""}" aria-pressed="${on}" aria-label="${a}"></button></div>`).join("")+
+ `<div class="form" style="margin-top:10px"><label>Max tries<input type="number" value="${rt?3:1}"></label><label>Wait between tries (ms)<input type="number" value="${rt?5000:0}"></label><label>On error<select><option>Stop workflow</option><option ${n.id==="test"?"selected":""}>Continue (error output)</option><option>Continue</option></select></label></div>`}
+function openNdv(id){cv.ndv=id;cv.ntab="par";$("ndv").classList.add("on");renderNdv()}
+function renderNdv(){const n=cnm(cv.ndv);if(!n||!$("ndv").classList.contains("on"))return;
+ const ins=CE.map((e,i)=>[e,i]).filter(([e])=>e[1]===n.id),pick=ins.find(([,i])=>cv.ec[i])||ins[0],inId=pick?pick[0][0]:null;
+ const inp=inId&&cv.cnt[inId]&&cv.st[inId]!=="running"?ndOut(inId):null,out=cv.cnt[n.id]&&cv.st[n.id]!=="running"?ndOut(n.id):null,items=d=>d?(Array.isArray(d)?d.length:1)+" item":"";
+ $("ndvBody").innerHTML=`<div class="ndvh"><span class="ndvi ${n.kind||""}">${esc(n.ic)}</span><div style="flex:1"><b>${esc(L(n))}</b><div class="small muted">${esc(n.sub)}${cv.st[n.id]?" · "+badge(cv.st[n.id]==="warn"?"error":cv.st[n.id]):""}</div></div><button class="btn sm" id="ndvTest"><svg class="ico"><use href="#i-play"/></svg>${esc(t("ndvTest"))}</button><button class="btn sm" id="ndvX" aria-label="Close">✕</button></div>
+ <div class="ndvg"><div class="pane"><div class="ph"><b>${esc(t("ndvIn"))}</b><span class="small muted">${inId?esc(L(cnm(inId)))+" · "+items(inp):""}</span></div>${n.trig?`<p class="muted small">${esc(t("trigIn"))}</p>`:dataView(inp)}</div>
+ <div class="pane"><div class="tabs"><button data-nt="par" class="${cv.ntab==="par"?"on":""}">${esc(t("ndvPar"))}</button><button data-nt="set" class="${cv.ntab==="set"?"on":""}">${esc(t("ndvSet"))}</button></div>${cv.ntab==="set"?settingsHtml(n):`<div class="form">${(PAR[n.id]||[["Type",n.sub]]).map(([k,v])=>`<label>${esc(k)}<input value="${esc(v)}"></label>`).join("")}</div>`}</div>
+ <div class="pane"><div class="ph"><b>${esc(t("ndvOut"))}</b><span class="small muted">${items(out)}</span><span style="flex:1"></span><div class="seg"><button data-vw="table" class="${cv.view==="table"?"on":""}">${esc(t("ndvTable"))}</button><button data-vw="json" class="${cv.view==="json"?"on":""}">JSON</button></div></div>${dataView(out)}</div></div>`}
+$("ndv").addEventListener("click",e=>{if(e.target.id==="ndv"||e.target.closest("#ndvX")){$("ndv").classList.remove("on");cv.ndv=null;return}
+ const nt=e.target.closest("[data-nt]");if(nt){cv.ntab=nt.dataset.nt;renderNdv();return}
+ const vw=e.target.closest("[data-vw]");if(vw){cv.view=vw.dataset.vw;renderNdv();return}
+ if(e.target.closest("#ndvTest")){const id=cv.ndv;cv.cnt[id]=(cv.cnt[id]||0)+1;cv.st[id]="success";renderCanvas();renderNdv();toast("tested");return}
+ const tg=e.target.closest(".tg");if(tg){tg.classList.toggle("on");tg.setAttribute("aria-pressed",tg.classList.contains("on"))}});
+function renderPal(){$("cvPal").innerHTML=`<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1">${esc(t("palTitle"))}</b><button class="btn sm" id="palX" aria-label="Close">✕</button></div><input class="palq" placeholder="${esc(t("searchPh"))}">`+PAL.map(([g,it])=>`<div class="small muted" style="margin:12px 0 5px;font-weight:600">${g}</div>`+it.map(x=>`<button class="palit" data-add="${esc(x)}">${esc(x)}</button>`).join("")).join("")}
+$("cvAddB").onclick=()=>$("cvPal").classList.toggle("on");
+$("cvPal").addEventListener("click",e=>{if(e.target.closest("#palX")){$("cvPal").classList.remove("on");return}const b=e.target.closest("[data-add]");if(b){cv.added++;const id="x"+cv.added;CN.push({id,x:480+cv.added*130,y:690,ic:"+",en:b.dataset.add,hi:b.dataset.add,sub:"new node"});renderCanvas();cvFocus(id);$("cvPal").classList.remove("on");toast("added")}});
+$("cvPal").addEventListener("input",e=>{if(e.target.matches(".palq")){const q=e.target.value.toLowerCase();$("cvPal").querySelectorAll("[data-add]").forEach(b=>b.hidden=!b.dataset.add.toLowerCase().includes(q))}});
+function renderCvExtras(){$("cvScn").innerHTML=Object.entries(SCN).map(([k,s])=>`<button class="chip ${cv.scn===k?"on":""}" data-scn="${k}">${esc(L(s))}</button>`).join("");
+ $("cvExB").innerHTML=EXS.map(x=>`<tr data-ex="${x.s}"><td class="mono">${x.id}</td><td>${esc(L(SCN[x.s]))}</td><td>${x.st==="human"?`<span class="badge v-HUMAN">NEEDS-HUMAN</span>`:badge("success")}</td><td>${x.att}</td><td class="mono">${x.dur}</td><td class="muted">${esc(x.when)}</td><td><button class="btn sm">${esc(t("debug"))}</button></td></tr>`).join("");
+ if(!$("cvPal").classList.contains("on"))renderPal()}
+$("cvScn").addEventListener("click",e=>{const b=e.target.closest("[data-scn]");if(b)cvRun(b.dataset.scn)});
+$("cvRunB").onclick=()=>cvRun(cv.scn||"fixed");
+function cvTab(k){$("cvEd").hidden=k!=="ed";$("cvEx").hidden=k==="ed";$("cvTabEd").classList.toggle("on",k==="ed");$("cvTabEx").classList.toggle("on",k!=="ed")}
+$("cvTabEd").onclick=()=>cvTab("ed");$("cvTabEx").onclick=()=>cvTab("ex");
+$("cvExB").addEventListener("click",e=>{const r=e.target.closest("[data-ex]");if(r){cvTab("ed");requestAnimationFrame(()=>cvRun(r.dataset.ex))}});
+
+/* ---------- mind map + focus ---------- */
+const MM={
+ pr:{c:{t:"PR #43 · run #1048",s:"Checkout: hard stop on four strict checks",st:"success"},b:[
+  {id:"wt",en:"Worktree",hi:"Worktree",st:"success",d:{path:"D:\\local-ci\\wt\\pr-43-d354959",caches:".venv + node_modules (junctions)",cleanup:"removed after the run"},k:[{t:"pr-43-d354959",st:"success"},{t:"caches linked",st:"success"},{t:"removed at end",st:"success"}]},
+  {id:"tests",en:"Tests",hi:"Tests",st:"success",d:{"try 1":"2 failed, 2024 passed","try 2":"2026 passed, 5 skipped",time:"11:20"},k:[{t:"try 1: 2 failed",st:"failure"},{t:"try 2: 2026 passed",st:"success"}]},
+  {id:"fix",en:"Fix attempts",hi:"Fix कोशिशें",st:"success",d:{attempts:"1 of 3",model:"opus",cause:"gate.py:88 skips the gate",commit:"7a1c2e9"},k:[{t:"cause: gate.py:88",st:"failure"},{t:"fix +6 −1",st:"success"},{t:"pushed 7a1c2e9",st:"success"}]},
+  {id:"rev",en:"A2A review",hi:"A2A review",st:"success",d:{verdict:"PASS",reviewer:"sonnet",builder:"opus",findings:"0"},k:[{t:"verdict PASS",st:"success"},{t:"sonnet ≠ opus",st:"success"}]},
+  {id:"gh",en:"GitHub status",hi:"GitHub status",st:"success",d:{"local-ci":"success","a2a-review":"success",api:"commit status (not Actions)"},k:[{t:"local-ci ✓",st:"success"},{t:"a2a-review ✓",st:"success"}]},
+  {id:"logs",en:"Logs",hi:"Logs",st:"error",d:{lines:"1,412",warnings:"3",table:"log_lines"},k:[{t:"1,412 lines",st:"success"},{t:"3 warnings",st:"error"}]}]},
+ sys:{c:{t:"Local CI Studio",s:"this PC · engine running",st:"running"},b:[
+  {id:"r1",en:"acme/shop-web",hi:"acme/shop-web",st:"running",d:{open_prs:"3",context:"local-ci",path:"R:\\work\\shop-web"},k:[{t:"PR #43 running",st:"running"},{t:"PR #41 success",st:"success"},{t:"PR #38 failure",st:"failure"}]},
+  {id:"r2",en:"acme/billing-api",hi:"acme/billing-api",st:"error",d:{open_prs:"1",path:"R:\\work\\billing-api"},k:[{t:"PR #17 needs human",st:"error"}]},
+  {id:"mc",en:"Machine",hi:"मशीन",st:"success",d:{cpu:"42%",ram:"18.6 / 32 GB","disk D:":"431 GB free",slots:"1 of 2 busy"},k:[{t:"CPU 42%",st:"success"},{t:"RAM 18.6 GB",st:"success"},{t:"slots 1 / 2",st:"running"}]},
+  {id:"db",en:"Database",hi:"Database",st:"success",d:{engine:"postgres 16",tables:"12",log_lines:"1.2 M"},k:[{t:"12 tables",st:"success"},{t:"1.2 M log lines",st:"success"}]},
+  {id:"ai",en:"Agents",hi:"Agents",st:"success",d:{reviewer:"sonnet",fixer:"opus",classifier:"haiku",reviews:"198"},k:[{t:"reviewer sonnet",st:"success"},{t:"fixer opus",st:"success"},{t:"classifier haiku",st:"success"}]},
+  {id:"sch",en:"Schedule",hi:"Schedule",st:"success",d:{every:"10 min",next:"4:12",lock:"D:\\local-ci\\run.lock"},k:[{t:"every 10 min",st:"success"},{t:"next in 4:12",st:"pending"}]}]},
+ fail:{c:{t:"test_kill_switch_path failed",s:"PR #43 · head b81d4e0",st:"failure"},b:[
+  {id:"sym",en:"Symptom",hi:"लक्षण",st:"failure",d:{test:"tests/test_gate.py::test_kill_switch_path",error:"AssertionError: order placed",count:"2 tests"},k:[{t:"AssertionError",st:"failure"},{t:"2 tests failed",st:"failure"}]},
+  {id:"ev",en:"Evidence",hi:"सबूत",st:"pending",d:{log:"log_lines 1204477–1204490",diff:"backend/risk/gate.py +12 −3"},k:[{t:"14 log lines",st:"pending"},{t:"diff gate.py",st:"pending"}]},
+  {id:"cause",en:"Root cause",hi:"असली कारण",st:"failure",d:{where:"backend/risk/gate.py:88",what:"kill-switch path returns before the gate",class:"real bug (0.91)"},k:[{t:"gate.py:88",st:"failure"},{t:"class: bug 0.91",st:"failure"}]},
+  {id:"fx",en:"Fix",hi:"Fix",st:"success",d:{attempt:"1 of 3",model:"opus",commit:"7a1c2e9",tests_touched:"0"},k:[{t:"attempt 1 · opus",st:"success"},{t:"commit 7a1c2e9",st:"success"}]},
+  {id:"rv",en:"Review",hi:"Review",st:"success",d:{verdict:"PASS",note:"bypass path now covered"},k:[{t:"verdict PASS",st:"success"}]},
+  {id:"out",en:"Outcome",hi:"नतीजा",st:"success",d:{result:"success in 18:42",lesson:"add a test for every bypass path"},k:[{t:"green in 18:42",st:"success"},{t:"lesson saved",st:"note"}]}]}};
+const BCOL=["var(--acc)","var(--a2a)","var(--info)","var(--ok)","#8b5cf6","var(--warn)"];
+const SCOL={success:"var(--ok)",failure:"var(--bad)",error:"var(--warn)",running:"var(--acc)",pending:"var(--mute)",note:"#c9a400"};
+const mm={view:"pr",open:{},rev:null,playing:false,played:false,sel:null,f:{a:true,b:true,c:false},timer:1500,run:false,focusOn:"",
+ tasks:[{en:"Read why PR #38 failed",hi:"PR #38 क्यों fail हुआ, पढ़ें",done:false},{en:"Decide NEEDS-HUMAN on PR #17",hi:"PR #17 का NEEDS-HUMAN तय करें",done:false},{en:"Look at fix 7a1c2e9",hi:"Fix 7a1c2e9 देखें",done:true}]};
+MM.pr.b.forEach(b=>mm.open[b.id]=true);
+function mmOrder(){const o=["c"];MM[mm.view].b.forEach(b=>{o.push(b.id);b.k.forEach((_,j)=>o.push(b.id+"."+j))});return o}
+function mmLayout(){const B=MM[mm.view].b,cy=340,pos={};
+ const hs=B.map(b=>mm.open[b.id]?Math.max(1,b.k.length)*38+24:64),tot=hs.reduce((a,b)=>a+b,0);let y=cy-tot/2;
+ B.forEach((b,i)=>{const by=y+hs[i]/2;pos[b.id]={x:560,y:by,side:1};b.k.forEach((k,j)=>{pos[b.id+"."+j]={x:910,y:by+(j-(b.k.length-1)/2)*38,side:1}});y+=hs[i]});return pos}
+function mmPill(id,x,y,w,hgt,txt,st,cls,isNew,run,dim,b){const tx=txt.length>24?txt.slice(0,23)+"…":txt;
+ return `<g transform="translate(${x} ${y})"><g class="mmn ${cls} ${isNew?"new":""} ${run?"run":""} ${dim?"dim":""} ${mm.sel===id?"sel":""}" data-mm="${id}" tabindex="0" role="button" aria-label="${esc(txt)}"><rect x="${-w/2}" y="${-hgt/2}" width="${w}" height="${hgt}" rx="${hgt/2}" ${b?`style="stroke:${b.col}"`:""}/><circle cx="${-w/2+16}" cy="0" r="5" style="fill:${run?"var(--acc)":SCOL[st]||"var(--mute)"}"/><text x="6" y="5">${esc(tx)}</text>${b?`<g class="mmtog" data-tog="${id}" transform="translate(${b.side*(w/2+14)} 0)"><circle r="11"/><text y="4">${b.open?"−":b.n}</text></g>`:""}</g></g>`}
+function renderMind(){const svg=$("mmSvg");if(!svg)return;const v=MM[mm.view],pos=mmLayout(),cx=170,cy=340,ord=mmOrder();
+ const vis=id=>mm.rev==null||ord.indexOf(id)<mm.rev,cur=mm.playing&&mm.rev?ord[mm.rev-1]:null;
+ const dim=id=>mm.f.c&&!!mm.focusOn&&id.split(".")[0]!==mm.focusOn;
+ let lines="",nodes="";const ys=[cy-60,cy+60];
+ v.b.forEach((b,i)=>{const p=pos[b.id],col=BCOL[i%6];ys.push(p.y);if(!vis(b.id))return;
+  lines+=`<path class="mmL ${cur===b.id?"new":""} ${dim(b.id)?"dim":""}" pathLength="1" d="M${cx+135} ${cy} C${cx+250} ${cy} ${p.x-200} ${p.y} ${p.x-80} ${p.y}" style="stroke:${col}"/>`;
+  if(mm.open[b.id])b.k.forEach((k,j)=>{const id=b.id+"."+j,q=pos[id];ys.push(q.y);if(!vis(id))return;
+   lines+=`<path class="mmL2 ${cur===id?"new":""} ${dim(id)?"dim":""}" pathLength="1" d="M${p.x+105} ${p.y} C${p.x+170} ${p.y} ${q.x-160} ${q.y} ${q.x-90} ${q.y}" style="stroke:${col}"/>`;
+   nodes+=mmPill(id,q.x,q.y,180,34,k.t,k.st,"mmk"+(k.st==="note"?" note":""),cur===id,cur===id,dim(id))});
+  nodes+=mmPill(b.id,p.x,p.y,160,46,L(b),b.st,"mmb",cur===b.id,cur===b.id,dim(b.id),{col,side:p.side,open:!!mm.open[b.id],n:b.k.length})});
+ const ctr=`<g transform="translate(${cx} ${cy})"><g class="mmn mmc ${cur==="c"?"new run":""} ${mm.sel==="c"?"sel":""}" data-mm="c" tabindex="0" role="button"><rect x="-135" y="-40" width="270" height="80" rx="40"/><text y="-2">${esc(v.c.t)}</text><text class="s" y="20">${esc(v.c.s.length>42?v.c.s.slice(0,41)+"…":v.c.s)}</text></g></g>`;
+ const y0=Math.min(0,Math.min(...ys)-50),y1=Math.max(680,Math.max(...ys)+50);svg.setAttribute("viewBox",`0 ${y0} 1200 ${y1-y0}`);
+ svg.innerHTML=lines+(vis("c")?ctr:"")+nodes;renderMmLive();renderMmSide();renderMmBars()}
+function renderMmBars(){$("mmViews").innerHTML=[["pr","mmV1"],["sys","mmV2"],["fail","mmV3"]].map(([k,l],i)=>`<button class="${mm.view===k?"on":""}" data-mv="${k}">${esc(t(l))}</button>`).join("");
+ $("mmFoc").innerHTML=[["a","mmFa"],["b","mmFb"],["c","mmFc"]].map(([k,l])=>`<button class="chip ${mm.f[k]?"on":""}" data-mf="${k}" aria-pressed="${mm.f[k]}">${esc(t(l))}</button>`).join("");
+}
+function mmFind(id){const v=MM[mm.view];if(id==="c")return{title:v.c.t,st:v.c.st,d:{about:v.c.s,branches:v.b.length},kids:v.b.map(b=>({t:L(b),st:b.st}))};
+ const [bid,j]=id.split("."),b=v.b.find(x=>x.id===bid);if(j==null)return{title:L(b),st:b.st,d:b.d,kids:b.k,bid};const k=b.k[+j];return{title:k.t,st:k.st,d:{branch:L(b),...b.d},kids:[],bid}}
+const mmBadge=st=>st==="note"?`<span class="badge s-pending">note</span>`:badge(st);
+function mmFocusOpen(id){mm.sel=id;const f=mmFind(id);
+ $("mmFocusBox").innerHTML=`<div class="card"><div style="display:flex;gap:8px;align-items:center">${mmBadge(f.st)}<b style="flex:1;font-size:17px">${esc(f.title)}</b><button class="btn sm" data-mmx aria-label="Close">✕</button></div>
+ <div class="det" style="margin-top:12px"><dl>${Object.entries(f.d).map(([k,v])=>`<dt>${esc(k)}</dt><dd class="mono">${esc(v)}</dd>`).join("")}</dl></div>
+ ${f.kids.length?`<div style="margin-top:10px">${f.kids.map(k=>`<div class="mmkid"><span class="lv" style="width:9px;height:9px;border-radius:50%;background:${SCOL[k.st]||"var(--mute)"}"></span>${esc(k.t)}</div>`).join("")}</div>`:""}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${f.bid&&!id.includes(".")?`<button class="btn sm" data-mmt="${id}">${esc(t(mm.open[id]?"mmCollapse":"mmExpand"))}</button>`:""}<button class="btn sm" data-mmn="${f.bid||""}">+ ${esc(t("mmNote"))}</button><button class="btn sm" data-run="1048">${esc(t("mmOpenRun"))}</button></div></div>`;
+ $("mmFocusBox").classList.add("on");$("mmWrap").classList.add("blur")}
+function mmClose(){const fb=$("mmFocusBox");if(!fb)return;fb.classList.remove("on");$("mmWrap").classList.remove("blur");if(mm.sel){mm.sel=null;renderMind()}}
+function mmNoteForm(bid){const v=MM[mm.view];
+ $("mmFocusBox").innerHTML=`<div class="card"><h3>+ ${esc(t("mmNote"))}</h3><div class="form" style="grid-template-columns:minmax(0,1fr)"><label>${esc(t("mmBranch"))}<select id="mmNb">${v.b.map(b=>`<option value="${b.id}" ${b.id===bid?"selected":""}>${esc(L(b))}</option>`).join("")}</select></label><label>${esc(t("mmNoteTxt"))}<input id="mmNt" maxlength="40" value="${esc(lang==="hi"?"इसे कल फिर देखना":"Check this again tomorrow")}"></label></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-mmx>${esc(t("cancel"))}</button><button class="btn pri" data-mms>${esc(t("save"))}</button></div></div>`;
+ $("mmFocusBox").classList.add("on");$("mmWrap").classList.add("blur")}
+function renderMmLive(){const el=$("mmLive");el.hidden=!mm.f.b;if(!mm.f.b)return;const ord=mmOrder();
+ if(mm.playing&&mm.rev){const f=mmFind(ord[mm.rev-1]),nx=ord[mm.rev]?mmFind(ord[mm.rev]).title:"—",pc=Math.round(mm.rev/ord.length*100);
+  el.innerHTML=`<span class="live"><i></i>${esc(t("mmNow"))}</span><b>${esc(f.title)}</b>${mmBadge(f.st)}<span class="muted small">${esc(t("mmNext"))}: ${esc(nx)}</span><span class="mono small" style="margin-inline-start:auto">${pc}%</span><div class="meter" style="flex:1 1 100%"><i style="width:${pc}%"></i></div>`}
+ else el.innerHTML=`${mmBadge(MM[mm.view].c.st)}<b>${esc(MM[mm.view].c.t)}</b><span class="muted small">${esc(t("mmIdleTxt"))}</span><button class="btn sm" style="margin-inline-start:auto" data-mmplay>▶ ${esc(t("mmReplay"))}</button>`}
+function mmClock(){const m=Math.floor(mm.timer/60),s=mm.timer%60,pc=(1-mm.timer/1500)*100;return [`${m}:${String(s).padStart(2,"0")}`,`conic-gradient(var(--acc) 0 ${pc}%,var(--line) ${pc}% 100%)`]}
+function renderMmSide(){const s=$("mmSide");$("mmGrid").classList.toggle("withside",mm.f.c);s.hidden=!mm.f.c;if(!mm.f.c)return;const [tm,bg]=mmClock();
+ s.innerHTML=`<h3>${esc(t("mmTimer"))}</h3><div class="gauge" id="mmGa" style="width:150px;height:150px;background:${bg}"><div style="width:118px;height:118px"><span><b class="mono" id="mmTm" style="font-size:28px">${tm}</b><span class="small muted">${esc(t(mm.run?"mmFocusing":"mmReady"))}</span></span></div></div>
+ <div style="display:flex;gap:6px;justify-content:center;margin:12px 0"><button class="btn sm pri" data-tm="go">${esc(t(mm.run?"mmPause":"mmStart"))}</button><button class="btn sm" data-tm="reset">${esc(t("mmReset"))}</button></div>
+ <label class="small muted" style="display:grid;gap:4px">${esc(t("mmFocusOn"))}<select id="mmFo"><option value="">${esc(t("mmAllBr"))}</option>${MM[mm.view].b.map(b=>`<option value="${b.id}" ${mm.focusOn===b.id?"selected":""}>${esc(L(b))}</option>`).join("")}</select></label>
+ <h3 style="margin-top:16px">${esc(t("mmTasks"))}</h3>${mm.tasks.map((x,i)=>`<label class="mmtask"><input type="checkbox" data-tk="${i}" ${x.done?"checked":""}><span style="${x.done?"text-decoration:line-through;color:var(--mute)":""}">${esc(L(x))}</span></label>`).join("")}`}
+function mmReplay(){clearInterval(mm.tm);mm.played=true;MM[mm.view].b.forEach(b=>mm.open[b.id]=true);mm.rev=0;mm.playing=true;renderMind();
+ mm.tm=setInterval(()=>{mm.rev++;if(mm.rev>mmOrder().length){clearInterval(mm.tm);mm.rev=null;mm.playing=false}renderMind()},430)}
+function mmSetView(k){mm.view=k;mm.open={};mm.focusOn="";mmClose();mmReplay()}
+document.addEventListener("click",e=>{
+ const mv=e.target.closest("[data-mv]");if(mv){mmSetView(mv.dataset.mv);return}
+ const mf=e.target.closest("[data-mf]");if(mf){const k=mf.dataset.mf;mm.f[k]=!mm.f[k];if(k==="a"&&!mm.f.a)mmClose();renderMind();return}
+ const mx=null;if(mx){const [ty,k]=mx.dataset.mx.split(":");if(ty==="v")mmSetView(k);else{mm.f[k]=true;renderMind();if(k==="a")mmFocusOpen(MM[mm.view].b[0].id);if(k==="b"&&!mm.playing)mmReplay()}$("mmCard").scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(e.target.closest("[data-mmplay]")){mmReplay();return}});
+$("mmSvg").addEventListener("click",e=>{const tg=e.target.closest("[data-tog]");if(tg){const id=tg.dataset.tog;mm.open[id]=!mm.open[id];renderMind();return}
+ const n=e.target.closest("[data-mm]");if(!n)return;const id=n.dataset.mm;
+ if(mm.f.a){mmFocusOpen(id);renderMind()}else if(id!=="c"&&!id.includes(".")){mm.open[id]=!mm.open[id];renderMind()}});
+$("mmSvg").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-mm]")){e.preventDefault();e.target.closest("[data-mm]").dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+$("mmFocusBox").addEventListener("click",e=>{if(e.target.id==="mmFocusBox"||e.target.closest("[data-mmx]")){mmClose();return}
+ const tg=e.target.closest("[data-mmt]");if(tg){const id=tg.dataset.mmt;mm.open[id]=!mm.open[id];renderMind();mmFocusOpen(id);renderMind();return}
+ const nb=e.target.closest("[data-mmn]");if(nb){mmNoteForm(nb.dataset.mmn);return}
+ if(e.target.closest("[data-mms]")){const bid=$("mmNb").value,txt=$("mmNt").value.trim()||"note",b=MM[mm.view].b.find(x=>x.id===bid);b.k.push({t:txt,st:"note"});mm.open[bid]=true;mmClose();renderMind();toast("noteAdded")}});
+$("mmSide").addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(b){if(b.dataset.tm==="go")mm.run=!mm.run;else{mm.run=false;mm.timer=1500}renderMmSide()}});
+$("mmSide").addEventListener("change",e=>{if(e.target.id==="mmFo"){mm.focusOn=e.target.value;renderMind()}const tk=e.target.closest("[data-tk]");if(tk){mm.tasks[+tk.dataset.tk].done=tk.checked;renderMmSide()}});
+setInterval(()=>{if(!mm.run)return;mm.timer=Math.max(0,mm.timer-1);if(!mm.timer){mm.run=false;toast("timerDone");renderMmSide();return}const [tm,bg]=mmClock();const a=$("mmTm"),g=$("mmGa");if(a){a.textContent=tm;g.style.background=bg}},1000);
+$("mmPlay").onclick=mmReplay;
+$("mmExp").onclick=()=>{MM[mm.view].b.forEach(b=>mm.open[b.id]=true);renderMind()};
+$("mmCol").onclick=()=>{MM[mm.view].b.forEach(b=>mm.open[b.id]=false);renderMind()};
+$("mmNoteB").onclick=()=>mmNoteForm(MM[mm.view].b[0].id);
+$("mmPng").onclick=()=>{if(window.self!==window.top){toast("exportFail");return}try{const src=$("mmSvg"),cl=src.cloneNode(true),a=src.querySelectorAll("*"),b=cl.querySelectorAll("*");
+ a.forEach((el,i)=>{const cs=getComputedStyle(el);["fill","stroke","stroke-width","opacity","font-size","font-weight","font-family","text-anchor","stroke-linecap"].forEach(p=>b[i].style.setProperty(p,cs.getPropertyValue(p)))});
+ const vb=src.viewBox.baseVal,W=vb.width*1.5,H=vb.height*1.5,ns="http://www.w3.org/2000/svg";cl.setAttribute("xmlns",ns);cl.setAttribute("width",W);cl.setAttribute("height",H);
+ const r=document.createElementNS(ns,"rect");r.setAttribute("x",vb.x);r.setAttribute("y",vb.y);r.setAttribute("width",vb.width);r.setAttribute("height",vb.height);r.setAttribute("fill",getComputedStyle(document.body).backgroundColor);cl.insertBefore(r,cl.firstChild);
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)],{type:"image/svg+xml"})),img=new Image();
+ img.onload=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(img,0,0,W,H);URL.revokeObjectURL(url);c.toBlob(bl=>{const ln=document.createElement("a");ln.href=URL.createObjectURL(bl);ln.download=`mind-map-${mm.view}.png`;document.body.appendChild(ln);ln.click();ln.remove();toast("pngDone")})};img.src=url}catch(err){toast("exportFail")}};
+$("mmPdf").onclick=()=>{if(window.self!==window.top){toast("exportFail");return}document.body.classList.add("print-mind");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("print-mind"),400)},50)};
+
+/* ---------- language, theme, search ---------- */
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));document.querySelectorAll("[data-tp]").forEach(el=>el.placeholder=t(el.dataset.tp));
+ $("lEn").classList.toggle("on",lang==="en");$("lHi").classList.toggle("on",lang==="hi");renderAll()}
+$("lEn").onclick=()=>{lang="en";applyLang()};$("lHi").onclick=()=>{lang="hi";applyLang()};
+function setTheme(d){document.documentElement.dataset.theme=d?"dark":"light";$("themeB").innerHTML=`<svg class="ico"><use href="#i-${d?"sun":"moon"}"/></svg>`}
+let dark=matchMedia("(prefers-color-scheme: dark)").matches;setTheme(dark);$("themeB").onclick=()=>{dark=!dark;setTheme(dark)};
+$("q").addEventListener("input",()=>{renderRuns();renderTree()});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.closest("input,select,textarea")){e.preventDefault();$("q").focus()}});
+
+/* ---------- multi-PR: queue, slots, timeline ---------- */
+Object.assign(T.en,{n_multi:"Multi-PR queue",mpTitle:"Many PRs at once: queue, slots and timeline",mpSub:"Pick how many PRs are open and how many slots run at once, then press Play. Watch who waits, who runs, what each slot is doing and when everything is checked. The same choice also fills Overview, Runs, Pull requests, Tree, Worktrees, Machine and the mind map.",mpLoad:"Open PRs",mpSlots:"Slots",mpPlay:"Play",mpPause:"Pause",mpReset:"Restart",mpSpeed:"Speed",mpQueued:"Waiting in queue",mpDone:"Done",mpSlot:"Slot",mpIdle:"idle, waiting for work",mpNone:"nobody waiting",mpGantt:"Timeline per slot",mpGanttR:"each block is one run; the orange line is now",mpQlen:"queue length",mpTable:"Every PR",mpRules:"Rules when many PRs come at once",mpCmp:"How long until every PR is checked",mpCmpR:"same PRs, different slot counts",mpEv:"What happened",mpK1:"Running now",mpK2:"Waiting",mpK3:"Checked",mpK4:"Average wait",mpK5:"Longest wait",mpK6:"All checked at",mpK7:"Fix pushes",mpK8:"Needs human",mpColState:"Now",mpColWait:"Waited",mpColRuns:"Runs",mpColGh:"What GitHub shows",mpPos:"position",mpOf:"of",mpOvT:"Queue right now",mpOvOpen:"Open Multi-PR queue",mpLoadT:"PRs",mpThis:"this PC",mp64:"needs 64 GB",mpMinPS:"min/s",
+ ph_prep:"fetch + worktree",ph_build:"build",ph_test:"tests",ph_testfail:"tests (failing)",ph_classify:"classify failure",ph_rerun:"rerun failed tests",ph_reinstall:"fresh install",ph_fix:"fix agent",ph_push:"push fix",ph_a2a:"A2A review",ph_post:"post status","ph_wait-a2a":"waiting for a reviewer","ph_wait-fix":"waiting for the fix agent",
+ st_notyet:"pushed, waits for the next poll",st_queued:"queued",st_running:"running",st_draft:"draft: not run",st_fork:"fork: never runs here",st_super:"replaced by a newer commit",
+ mpR:["Every poll (every 10 min) queues each new PR head once. Draft PRs wait until they are ready; PRs from forks never run on this PC.","The moment a head is queued, GitHub shows local-ci = pending \"queued, position 4 of 9\", so the PR page says it is waiting, not lost.","Slots decide how many runs go at once. One slot needs 2 cores and 6 GB RAM: this PC (32 GB) fits 2 slots; 4 slots need 64 GB.","Order: auto-fix reruns go first, then repositories take turns, then the oldest push. One busy repository can never block another.","One PR never runs twice at the same time. A new commit replaces the old run: a queued one is dropped, a running one is cancelled, and the new head is queued.","Every run gets its own worktree, so PRs never touch each other's files. Caches are linked from the main checkout, never copied.","AI limits: at most 2 reviews and 1 fix agent at the same time. A run that needs one waits inside its slot (grey striped block).","Auto-fix: up to 3 attempts per PR. A pushed fix queues a new run at the front of the queue.","run.lock stops the old PowerShell runner from starting while the studio has runs. A test step is stopped after 30 min."]});
+Object.assign(T.hi,{n_multi:"Multi-PR queue",mpTitle:"एक साथ कई PRs: queue, slots और timeline",mpSub:"चुनें कितने PR खुले हैं और कितने slots एक साथ चलें, फिर Play दबाएँ। देखें कौन इंतज़ार कर रहा है, कौन चल रहा है, हर slot क्या कर रहा है, और सब कब तक जाँच लिए जाएँगे। यही चुनाव Overview, Runs, Pull requests, Tree, Worktrees, Machine और mind map में भी दिखता है।",mpLoad:"खुले PR",mpSlots:"Slots",mpPlay:"चलाएँ",mpPause:"रोकें",mpReset:"फिर से",mpSpeed:"रफ़्तार",mpQueued:"Queue में इंतज़ार",mpDone:"पूरे",mpSlot:"Slot",mpIdle:"खाली, काम का इंतज़ार",mpNone:"कोई इंतज़ार में नहीं",mpGantt:"हर slot की timeline",mpGanttR:"हर block एक run है; नारंगी रेखा = अभी",mpQlen:"queue की लंबाई",mpTable:"हर PR",mpRules:"जब एक साथ कई PR आएँ, तब के नियम",mpCmp:"हर PR जाँचने में कितना समय",mpCmpR:"वही PRs, अलग-अलग slots",mpEv:"क्या-क्या हुआ",mpK1:"अभी चल रहे",mpK2:"इंतज़ार में",mpK3:"जाँच पूरी",mpK4:"औसत इंतज़ार",mpK5:"सबसे लंबा इंतज़ार",mpK6:"सब पूरे होंगे",mpK7:"Fix push",mpK8:"इंसान चाहिए",mpColState:"अभी",mpColWait:"इंतज़ार",mpColRuns:"Runs",mpColGh:"GitHub पर क्या दिखता है",mpPos:"नंबर",mpOf:"में से",mpOvT:"अभी की queue",mpOvOpen:"Multi-PR queue खोलें",mpLoadT:"PRs",mpThis:"यह PC",mp64:"64 GB चाहिए",mpMinPS:"min/s",
+ ph_prep:"fetch + worktree",ph_build:"build",ph_test:"tests",ph_testfail:"tests (fail)",ph_classify:"गलती पहचानना",ph_rerun:"fail tests फिर",ph_reinstall:"नया install",ph_fix:"fix agent",ph_push:"fix push",ph_a2a:"A2A review",ph_post:"status भेजना","ph_wait-a2a":"reviewer का इंतज़ार","ph_wait-fix":"fix agent का इंतज़ार",
+ st_notyet:"push हुआ, अगली poll का इंतज़ार",st_queued:"queue में",st_running:"चल रहा",st_draft:"draft: नहीं चलेगा",st_fork:"fork: यहाँ कभी नहीं",st_super:"नए commit ने जगह ली",
+ mpR:["हर poll (हर 10 min) हर नए PR head को एक बार queue करती है। Draft PR तैयार होने तक रुकते हैं; fork वाले PR इस PC पर कभी नहीं चलते।","Head queue होते ही GitHub पर local-ci = pending \"queued, position 4 of 9\" दिखता है, यानी PR इंतज़ार में है, खोया नहीं।","Slots तय करते हैं कि एक साथ कितने runs चलें। एक slot = 2 cores + 6 GB RAM: इस PC (32 GB) में 2 slots; 4 slots के लिए 64 GB चाहिए।","क्रम: पहले auto-fix वाले reruns, फिर repositories बारी-बारी, फिर सबसे पुराना push। एक व्यस्त repository दूसरी को नहीं रोक सकती।","एक PR कभी एक साथ दो बार नहीं चलता। नया commit आने पर पुराना run हटता है: queue वाला छोड़ दिया जाता है, चलता हुआ cancel, और नया head queue होता है।","हर run का अपना worktree है, इसलिए PRs एक-दूसरे की files नहीं छूते। Cache main checkout से link होते हैं, copy नहीं।","AI की सीमा: एक साथ ज़्यादा से ज़्यादा 2 reviews और 1 fix agent। जिसे ज़रूरत हो वह अपने slot में रुकता है (धूसर धारीदार block)।","Auto-fix: हर PR पर 3 कोशिशें। Push हुआ fix queue में सबसे आगे नया run डालता है।","Studio के runs चलते समय run.lock पुराने PowerShell runner को रोकता है। Test step 30 min बाद रोक दिया जाता है।"]});
+NAV[0][1].splice(1,0,["multi","i-stack"]);
+REPOS.push("acme/admin-ui");
+const REPO_PATH=["R:\\work\\shop-web","R:\\work\\billing-api","R:\\work\\admin-ui"];
+const RUNS_HIST=RUNS.filter(r=>r.id<1048).map(r=>({...r}));
+const MP_R={test:[10,3,6],build:[1.2,0,.8],a2a:[2.4,1.6,2],tests:[[2026,5],[412,2],[860,3]]};
+const MP_POOL=[[43,0,"Checkout: hard stop on four strict checks",-6,"fixed"],[44,1,"Invoices: GST line per item",-5,"pass"],[45,2,"Users: bulk disable",-4,"a2afail"],[46,0,"Search: fuzzy match on SKU",-3,"pass"],
+ [47,0,"Checkout: retry payment once",2,"flaky"],[48,1,"Refunds: partial refund API",3,"human"],[49,2,"Roles: read-only auditor",5,"super"],[50,0,"Orders: CSV export by date",8,"env"],[51,0,"Home: lazy-load banners",12,"pass"],[52,2,"Dashboard: new layout",14,"draft"],
+ [53,1,"Tax: round half-up per line",15,"pass"],[54,0,"Wishlist: share link",18,"pass"],[55,0,"Cart: stock check before pay",21,"fail3"],[56,2,"Audit: export to CSV",22,"pass"],[57,1,"Webhooks: retry with backoff",24,"fixed"],[58,0,"README: typo fix",25,"fork"],[59,0,"Product page: size chart",28,"pass"],[60,2,"Login: rate limit per IP",31,"pass"],[61,1,"Ledger: daily close job",33,"pass"],[62,0,"Footer: new links",36,"pass"]];
+const MP_COL={prep:"var(--info)",build:"var(--info)",test:"var(--acc)",testfail:"var(--bad)",classify:"var(--warn)",rerun:"var(--warn)",reinstall:"var(--warn)",fix:"#8b5cf6",push:"#8b5cf6",a2a:"var(--a2a)",post:"var(--ok)","wait-a2a":"var(--mute)","wait-fix":"var(--mute)"};
+const mpSha=n=>{let h=(n*2654435761)>>>0,s="";for(let i=0;i<7;i++){s+="0123456789abcdef"[h&15];h=(h>>>4)|((h&15)<<28);h=(h*31+i)>>>0}return s};
+function mpPlan(out,r){const T_=MP_R.test[r],B=MP_R.build[r],A=MP_R.a2a[r];
+ const base=[{k:"prep",d:.6}];if(B)base.push({k:"build",d:B});
+ const tail=v=>[{k:"a2a",d:A,need:"a2a",v},{k:"post",d:.3}],tf=(d=T_)=>({k:"testfail",d}),fx=()=>({k:"fix",d:5,need:"fix"});
+ switch(out){
+  case"a2afail":return[...base,{k:"test",d:T_},...tail("FAIL")];
+  case"human":return[...base,{k:"test",d:T_},...tail("HUMAN")];
+  case"flaky":return[...base,tf(),{k:"classify",d:.4},{k:"rerun",d:1.2},...tail("PASS")];
+  case"env":return[...base,tf(T_*.3),{k:"classify",d:.4},{k:"reinstall",d:3},{k:"test",d:T_},...tail("PASS")];
+  case"fixed":return[...base,tf(),{k:"classify",d:.4},fx(),{k:"test",d:T_},{k:"push",d:.3},{k:"post",d:.3}];
+  case"fail3":return[...base,tf(),{k:"classify",d:.4},fx(),tf(),fx(),tf(),fx(),tf(),{k:"post",d:.3}];
+  default:return[...base,{k:"test",d:T_},...tail("PASS")]}}
+function mpSim(n,slots){
+ const prs=MP_POOL.slice(0,n).map(p=>({n:p[0],r:p[1],title:p[2],push:p[3],out:p[4],push2:p[4]==="super"?p[3]+7:null,runs:[],det:null,det2:false,skip:null}));
+ const runs=[],ev=[],slot=Array(slots).fill(null),tok={a2a:0,fix:0},LIM={a2a:2,fix:1},last=[-1e9,-1e9,-1e9],qlen=[],dt=.05;
+ let seq=1047,t=0;
+ const E=(lv,ty,en,hi)=>ev.push({t,lv,ty,en,hi});
+ const mk=(p,out,trig,parent)=>{const r={id:++seq,pr:p.n,r:p.r,out,trig,parent,q:t,start:null,end:null,ph:mpPlan(out,p.r),pi:0,rem:0,has:false,slot:null,segs:[],st:"queued",sha:mpSha(p.n*13+seq),drop:null,tries:0};p.runs.push(r);runs.push(r);return r};
+ const seg=(r,k,si)=>{const l=r.segs[r.segs.length-1];if(l&&l.k===k&&Math.abs(l.t1-t)<1e-6)l.t1=+(t+dt).toFixed(3);else r.segs.push({k,t0:t,t1:+(t+dt).toFixed(3),slot:si})};
+ const lastPoll=Math.max(...prs.map(p=>Math.max(p.push,p.push2??-99)));
+ for(let step=0;step<40000;step++){t=+(step*dt).toFixed(3);
+  if(Math.abs(t/10-Math.round(t/10))<1e-6){let nw=0;
+   prs.forEach(p=>{
+    if(p.det==null&&p.push<=t){p.det=t;
+     if(p.out==="draft"){p.skip="draft";E("info","pr.skipped",`PR #${p.n} is a draft: skipped until it is ready`,`PR #${p.n} draft है: तैयार होने तक छोड़ा`);return}
+     if(p.out==="fork"){p.skip="fork";E("warn","pr.skipped",`PR #${p.n} comes from a fork: never runs on this PC`,`PR #${p.n} fork से है: इस PC पर कभी नहीं चलता`);return}
+     mk(p,p.out==="super"?"pass":p.out,"poll");nw++}
+    else if(p.push2!=null&&!p.det2&&p.push2<=t&&p.det!=null){p.det2=true;const o=p.runs[p.runs.length-1];
+     if(o.st==="queued"){o.st="superseded";o.drop=t;E("warn","run.superseded",`Run #${o.id} dropped: PR #${p.n} got a newer commit`,`Run #${o.id} हटाया: PR #${p.n} पर नया commit`)}
+     else if(o.st==="running"){if(o.has){tok[o.ph[o.pi].need]--;o.has=false}o.st="cancelled";o.end=t;slot[o.slot]=null;E("warn","run.cancelled",`Run #${o.id} cancelled in slot ${o.slot+1}: PR #${p.n} got a newer commit`,`Run #${o.id} slot ${o.slot+1} में cancel: PR #${p.n} पर नया commit`)}
+     mk(p,"pass","new commit");nw++}});
+   const open=prs.filter(p=>p.push<=t).length;
+   E("info","github.poll",`poll: ${open} open PRs, ${nw} new head${nw===1?"":"s"} queued`,`poll: ${open} खुले PR, ${nw} नए head queue में`)}
+  slot.forEach((r,si)=>{if(!r)return;const ph=r.ph[r.pi];
+   if(ph.need&&!r.has&&tok[ph.need]<LIM[ph.need]){tok[ph.need]++;r.has=true}
+   const k=ph.need&&!r.has?"wait-"+ph.need:ph.k;seg(r,k,si);if(k.startsWith("wait"))return;
+   r.rem-=dt;if(r.rem>1e-9)return;
+   if(r.has){tok[ph.need]--;r.has=false}
+   if(ph.k==="testfail")E("error","tests.failed",`Run #${r.id} (PR #${r.pr}): tests failed`,`Run #${r.id} (PR #${r.pr}): tests fail`);
+   if(ph.k==="fix"){r.tries++;E("info","fix.attempt",`Run #${r.id}: fix attempt ${r.tries} of 3`,`Run #${r.id}: fix कोशिश ${r.tries}/3`)}
+   if(ph.k==="rerun")E("info","flaky",`Run #${r.id}: passed on rerun, marked flaky`,`Run #${r.id}: दोबारा चलाने पर pass, flaky`);
+   r.pi++;if(r.pi<r.ph.length){r.rem=r.ph[r.pi].d;return}
+   r.end=+(t+dt).toFixed(3);r.st="done";slot[si]=null;const v=r.ph.find(x=>x.v)?.v;
+   if(r.out==="fixed"){r.ci="failure";r.a2a="—";r.note="fix pushed";const p=prs.find(x=>x.n===r.pr);const c=mk(p,"pass","auto-fix",r.id);c.q=r.end;E("info","fix.pushed",`Run #${r.id}: fix pushed to PR #${r.pr}, run #${c.id} queued at the front`,`Run #${r.id}: PR #${r.pr} पर fix push, run #${c.id} queue में सबसे आगे`)}
+   else if(r.out==="fail3"){r.ci="failure";r.a2a="HUMAN";r.note="3 attempts used";E("warn","run.needs_human",`Run #${r.id}: 3 fix attempts used, PR #${r.pr} needs a human`,`Run #${r.id}: 3 कोशिशें पूरी, PR #${r.pr} पर इंसान चाहिए`)}
+   else{r.ci="success";r.a2a=v==="PASS"&&r.pr%3===0?"MINORS":v;E(v==="PASS"?"info":"warn","run.done",`Run #${r.id} (PR #${r.pr}) done: tests pass, review ${VNAME[r.a2a]}`,`Run #${r.id} (PR #${r.pr}) पूरा: tests pass, review ${VNAME[r.a2a]}`)}});
+  slot.forEach((r,si)=>{if(r)return;const q=runs.filter(x=>x.st==="queued"&&x.q<=t);if(!q.length)return;
+   let pick=q.filter(x=>x.trig==="auto-fix").sort((a,b)=>a.q-b.q)[0];
+   if(!pick){const reps=[...new Set(q.map(x=>x.r))].sort((a,b)=>last[a]-last[b]);pick=q.filter(x=>x.r===reps[0]).sort((a,b)=>a.q-b.q||a.id-b.id)[0]}
+   pick.st="running";pick.start=t;pick.slot=si;pick.rem=pick.ph[0].d;slot[si]=pick;last[pick.r]=t;
+   E("info","run.started",`Run #${pick.id} (PR #${pick.pr}, ${REPOS[pick.r]}) started in slot ${si+1} after ${mpMin(t-pick.q)} in the queue`,`Run #${pick.id} (PR #${pick.pr}, ${REPOS[pick.r]}) slot ${si+1} में शुरू, queue में ${mpMin(t-pick.q)} रुका`)});
+  if(step%10===0)qlen.push([t,runs.filter(x=>x.st==="queued"&&x.q<=t).length]);
+  if(t>lastPoll+10&&!slot.some(Boolean)&&!runs.some(x=>x.st==="queued"))break}
+ const started=runs.filter(r=>r.start!=null),waits=started.map(r=>r.start-r.q);
+ return{prs,runs,ev,qlen,end:t,slots,avgWait:waits.length?waits.reduce((a,b)=>a+b,0)/waits.length:0,maxWait:waits.length?Math.max(...waits):0}}
+const mpMin=m=>{m=Math.max(0,m);const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h} h ${mm} min`:`${Math.round(m*10)/10} min`};
+const mpClk=m=>{const x=Math.floor(9*60+m);return `${String(Math.floor(x/60)%24).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`};
+const MP={n:4,slots:2,sim:null,c:0,playing:false,speed:4,raf:null,lastTs:0,cmp:null};
+function mpRunAt(r,c){if(r.q>c)return null;if(r.drop!=null&&c>=r.drop)return{st:"superseded"};if(r.start==null||c<r.start)return{st:"queued"};if(r.end!=null&&c>=r.end)return{st:r.st==="cancelled"?"cancelled":"done"};const s=r.segs.find(x=>x.t0<=c&&c<x.t1)||r.segs[r.segs.length-1];return{st:"running",seg:s}}
+function mpQueueAt(c){return MP.sim.runs.filter(r=>mpRunAt(r,c)?.st==="queued").sort((a,b)=>(b.trig==="auto-fix")-(a.trig==="auto-fix")||a.q-b.q||a.id-b.id)}
+function mpPrAt(p,c){
+ if(p.push>c)return null;
+ if(p.skip&&p.det!=null&&p.det<=c)return{ci:"skipped",a2a:"—",txt:t("st_"+p.skip),gh:p.skip==="fork"?"no status (fork)":"no status (draft)"};
+ const rs=p.runs.filter(r=>r.q<=c);if(!rs.length)return{ci:"pending",a2a:"pending",txt:t("st_notyet"),gh:"—"};
+ const r=rs[rs.length-1],s=mpRunAt(r,c),q=mpQueueAt(c);
+ if(s.st==="queued"){const pos=q.indexOf(r)+1;return{ci:"queued",a2a:"pending",run:r,txt:`${t("st_queued")} · ${t("mpPos")} ${pos} ${t("mpOf")} ${q.length}`,gh:`pending · queued, position ${pos} of ${q.length}`}}
+ if(s.st==="running")return{ci:"running",a2a:"pending",run:r,txt:`${t("mpSlot")} ${r.slot+1} · ${t("ph_"+s.seg.k)}`,gh:`pending · running: ${T.en["ph_"+s.seg.k]}`};
+ if(s.st==="cancelled")return{ci:"cancelled",a2a:"—",run:r,txt:t("st_super"),gh:"error · cancelled: newer commit"};
+ const d=mpMin(r.end-r.start);
+ if(r.ci==="success")return{ci:"success",a2a:r.a2a,run:r,txt:`${VNAME[r.a2a]} · ${d}`,gh:`success · passed in ${d} | a2a-review: ${VNAME[r.a2a]}`};
+ return{ci:"failure",a2a:r.a2a,run:r,txt:r.note==="fix pushed"?(lang==="hi"?"fail · fix push हुआ":"failed · fix pushed"):(lang==="hi"?"fail · 3 कोशिशें, इंसान चाहिए":"failed · 3 attempts, needs human"),gh:r.note==="fix pushed"?"failure · 2 failed; fix pushed":"failure · needs human"}}
+function mpRecompute(keepC){MP.sim=mpSim(MP.n,MP.slots);if(!keepC)MP.c=Math.round(MP.sim.end*.35*10)/10;MP.c=Math.min(MP.c,MP.sim.end);
+ if(!MP.cmp){MP.cmp={};[4,10,20].forEach(n=>[1,2,4].forEach(s=>{const x=mpSim(n,s);MP.cmp[n+"-"+s]={end:x.end,avg:x.avgWait,max:x.maxWait}}))}
+ mpApply()}
+/* fill the other screens from the snapshot at MP.c */
+function mpApply(){const s=MP.sim,c=MP.c;
+ PRS.length=0;s.prs.forEach(p=>{const x=mpPrState(p,c);if(!x)return;const r=x.run;PRS.push({n:p.n,r:p.r,title:p.title,by:p.n%3?"builder-agent":"dev-2",sha:r?r.sha:mpSha(p.n),base:"main",ci:x.ci,a2a:x.a2a,upd:mpAgo(c-(r?(r.end&&r.end<=c?r.end:r.start!=null&&r.start<=c?r.start:r.q):p.push)),files:3+p.n%7})});
+ const gen=s.runs.filter(r=>r.q<=c&&!(r.drop!=null&&c>=r.drop)).map(r=>{const x=mpRunAt(r,c),T_=MP_R.tests[r.r],fin=x.st==="done";
+  return{id:r.id,r:r.r,pr:r.pr,sha:r.sha,st:x.st==="done"?r.ci:x.st,p:fin?(r.ci==="success"?T_[0]:T_[0]-2):null,f:fin?(r.ci==="success"?0:2):null,s:fin?T_[1]:null,a2a:fin?r.a2a:x.st==="cancelled"?"—":"pending",dur:fmtMS((x.st==="queued"?0:(fin||x.st==="cancelled"?r.end:c)-r.start)),cache:r.out==="env"?"fresh":"warm",when:x.st==="running"||x.st==="queued"?"now":mpAgo(c-r.end)}}).sort((a,b)=>b.id-a.id);
+ RUNS.length=0;RUNS.push(...gen,...RUNS_HIST);
+ buildTree();
+ const run=gen.filter(r=>r.st==="running").length,qd=gen.filter(r=>r.st==="queued").length;
+ NAV.forEach(g=>g[1].forEach(it=>{if(it[0]==="canvas"||it[0]==="workflow"||it[0]==="worktrees")it[2]=run||undefined;if(it[0]==="prs")it[2]=PRS.length;if(it[0]==="multi")it[2]=qd||undefined}));
+ T.en.sideFoot=`Engine running · ${run} of ${MP.slots} slots busy · ${qd} queued`;T.hi.sideFoot=`Engine चालू · ${MP.slots} में से ${run} slots व्यस्त · ${qd} queue में`;
+ T.en.wtNow=`${run} active`;T.hi.wtNow=`${run} चालू`;
+ T.en.mcTitle=`Machine: Intel i7-14700K · 28 threads · 32 GB · ${MP.slots} slot${MP.slots>1?"s":""}`;T.hi.mcTitle=`मशीन: Intel i7-14700K · 28 threads · 32 GB · ${MP.slots} slots`;
+ ["sideFoot","wtNow","mcTitle"].forEach(k=>document.querySelectorAll(`[data-t="${k}"]`).forEach(el=>el.textContent=t(k)));
+ const sys=MM.sys,keep=sys.b.filter(b=>!/^r\d$/.test(b.id));
+ const reps=REPOS.map((name,i)=>{const ps=PRS.filter(p=>p.r===i);if(!ps.length)return null;const st=ps.some(p=>p.ci==="running")?"running":ps.some(p=>p.ci==="failure")?"failure":ps.some(p=>p.ci==="queued")?"pending":"success";
+  const kids=ps.slice(0,5).map(p=>({t:`PR #${p.n} ${p.ci}`,st:{queued:"pending",skipped:"pending",cancelled:"error"}[p.ci]||p.ci}));if(ps.length>5)kids.push({t:`+${ps.length-5} more`,st:"pending"});
+  return{id:"r"+(i+1),en:name,hi:name,st,d:{open_prs:String(ps.length),running:String(ps.filter(p=>p.ci==="running").length),queued:String(ps.filter(p=>p.ci==="queued").length),path:REPO_PATH[i]},k:kids}}).filter(Boolean);
+ sys.b=[...reps,...keep];sys.c.s=`${PRS.length} open PRs · ${run}/${MP.slots} slots busy`;
+ const mc=sys.b.find(b=>b.id==="mc");if(mc){const ram=(6.4+run*5.9).toFixed(1);mc.d.slots=`${run} of ${MP.slots} busy`;mc.d.ram=`${ram} / 32 GB`;mc.k=[mc.k[0],{t:`RAM ${ram} GB`,st:+ram>28?"error":"success"},{t:`slots ${run} / ${MP.slots}`,st:"running"}]}}
+const mpPrState=mpPrAt;
+const fmtMS=m=>{const s=Math.round(Math.max(0,m)*60);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+const mpAgo=m=>m<1?"now":m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} h`;
+function buildTree(){TREE.length=0;TREE.push(...REPOS.map((r,ri)=>({k:"repo",name:r,meta:{path:REPO_PATH[ri],context:"local-ci",open_prs:PRS.filter(p=>p.r===ri).length},open:true,kids:PRS.filter(p=>p.r===ri).map(p=>({k:"pr",name:`#${p.n} ${p.title}`,st:p.ci,meta:{author:p.by,base:p.base,head:p.sha,files:p.files,updated:p.upd},open:p.n===43,kids:RUNS.filter(x=>x.pr===p.n&&x.r===ri).reduce((acc,x)=>{let c=acc.find(a=>a.name===x.sha);if(!c){c={k:"commit",name:x.sha,meta:{sha:x.sha},open:p.n===43,kids:[]};acc.push(c)}c.kids.push({k:"run",name:`run #${x.id}`,st:x.st,meta:{status:x.st,tests:x.p!=null?`${x.p} passed · ${x.f} failed · ${x.s} skipped`:"—",a2a:VNAME[x.a2a],duration:x.dur,cache:x.cache},open:x.id===1048,kids:STAGES.map((s,i)=>({k:"step",name:L(s),st:x.st==="queued"?"pending":x.st==="running"?(i<6?"success":i===6?"running":"pending"):x.st==="cancelled"?(i<4?"success":"skipped"):x.st==="failure"&&i===6?"failure":x.st==="error"&&i===1?"error":x.st==="error"&&i>1?"skipped":"success",meta:{command:s.cmd,tables:s.tbl}}))});return acc},[])}))})).filter(n=>n.kids.length))}
+/* ---------- render ---------- */
+function renderMulti(){if(!MP.sim||!$("mpBoard"))return;const s=MP.sim,c=MP.c;
+ $("mpN").innerHTML=[4,10,20].map(n=>`<button class="${MP.n===n?"on":""}" data-mpn="${n}">${n}</button>`).join("");
+ $("mpS").innerHTML=[[1,""],[2,t("mpThis")],[4,t("mp64")]].map(([n,h])=>`<button class="${MP.slots===n?"on":""}" data-mps="${n}" title="${esc(h)}">${n}${n===4?" *":""}</button>`).join("");
+ $("mpSpd").innerHTML=[1,4,10].map(n=>`<button class="${MP.speed===n?"on":""}" data-mpv="${n}">${n} ${t("mpMinPS")}</button>`).join("");
+ $("mpPlay").innerHTML=MP.playing?`❚❚ <span>${esc(t("mpPause"))}</span>`:`▶ <span>${esc(t(c>=s.end?"mpReset":"mpPlay"))}</span>`;
+ const rg=$("mpRange");rg.max=s.end;if(document.activeElement!==rg)rg.value=c;
+ $("mpClock").textContent=`${mpClk(c)}  (T+${fmtMS(c)})`;$("mpEnd").textContent=`${t("mpK6")} ${mpClk(s.end)}`;
+ const vis=s.runs.map(r=>[r,mpRunAt(r,c)]).filter(x=>x[1]),run=vis.filter(x=>x[1].st==="running"),q=mpQueueAt(c),done=vis.filter(x=>x[1].st==="done");
+ const st=vis.filter(x=>x[0].start!=null&&x[0].start<=c).map(x=>x[0].start-x[0].q),aw=st.length?st.reduce((a,b)=>a+b,0)/st.length:0,mw=Math.max(0,...st,...q.map(r=>c-r.q));
+ const prsSeen=s.prs.filter(p=>p.push<=c),checked=prsSeen.filter(p=>{const x=mpPrAt(p,c);return x&&["success","failure","skipped"].includes(x.ci)}).length;
+ const fixes=done.filter(x=>x[0].note==="fix pushed").length,human=done.filter(x=>x[0].a2a==="HUMAN").length;
+ $("mpKpi").innerHTML=[["mpK1",`${run.length} / ${MP.slots}`],["mpK2",q.length],["mpK3",`${checked} / ${s.prs.length}`],["mpK4",mpMin(aw)],["mpK5",mpMin(mw)],["mpK6",mpClk(s.end)],["mpK7",fixes],["mpK8",human]].map((k,i)=>`<div class="card kpi ${i===1&&q.length?"acc":""}"><span>${esc(t(k[0]))}</span><b style="font-size:22px">${esc(k[1])}</b></div>`).join("");
+ const card=(r,extra="")=>{const p=s.prs.find(x=>x.n===r.pr);return `<div class="mpc" data-run="${r.id}" style="border-inline-start-color:${["var(--acc)","var(--a2a)","#8b5cf6"][r.r]}"><b>#${r.pr}</b> <span class="muted">${esc(REPOS[r.r].split("/")[1])}</span>${r.trig!=="poll"?` <span class="badge s-queued">${esc(r.trig)}</span>`:""}<div class="small ell">${esc(p.title)}</div>${extra}</div>`};
+ const qcol=`<div class="mpcol"><h4>${esc(t("mpQueued"))} <span class="cnt">${q.length}</span></h4>${q.length?q.map((r,i)=>card(r,`<div class="small muted">${i+1}. ${esc(t("mpColWait"))} ${mpMin(c-r.q)}</div>`)).join(""):`<p class="small muted">${esc(t("mpNone"))}</p>`}</div>`;
+ const scol=Array.from({length:MP.slots},(_,i)=>{const x=run.find(y=>y[0].slot===i);if(!x)return `<div class="mpcol"><h4>${esc(t("mpSlot"))} ${i+1}</h4><p class="small muted">${esc(t("mpIdle"))}</p></div>`;
+  const r=x[0],sg=x[1].seg,tot=r.ph.reduce((a,b)=>a+b.d,0),el=c-r.start,pc=Math.min(99,Math.round(el/tot*100));
+  return `<div class="mpcol busy"><h4>${esc(t("mpSlot"))} ${i+1} <span class="badge s-running">run #${r.id}</span></h4>${card(r,`<div class="small" style="margin-top:4px"><i class="dot" style="background:${MP_COL[sg.k]}"></i>${esc(t("ph_"+sg.k))}</div><div class="meter" style="margin-top:6px"><i style="width:${pc}%;transition:none"></i></div><div class="small muted mono">${fmtMS(el)} · wt\\pr-${r.pr}-${r.sha}</div>`)}</div>`}).join("");
+ const dn=vis.filter(x=>["done","cancelled","superseded"].includes(x[1].st)).sort((a,b)=>(b[0].end??b[0].drop)-(a[0].end??a[0].drop));
+ const dcol=`<div class="mpcol"><h4>${esc(t("mpDone"))} <span class="cnt">${dn.length}</span></h4>${dn.map(([r,x])=>{const b=x.st==="done"?(r.ci==="success"?`${badge("success")} ${vbadge(r.a2a)}`:`${badge("failure")} ${r.a2a==="HUMAN"?vbadge("HUMAN"):""}`):`${badge(x.st==="cancelled"?"cancelled":"skipped")} <span class="small muted">${esc(t("st_super"))}</span>`;return card(r,`<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center">${b}</div>`)}).join("")||`<p class="small muted">—</p>`}</div>`;
+ $("mpBoard").style.setProperty("--slots",MP.slots);$("mpBoard").innerHTML=qcol+scol+dcol;
+ renderMpGantt();
+ $("mpTable").innerHTML=s.prs.map(p=>{const x=mpPrAt(p,c);if(!x)return `<tr style="opacity:.45"><td>#${p.n}</td><td>${esc(REPOS[p.r])}</td><td>${esc(p.title)}</td><td class="small muted">${lang==="hi"?"अभी push नहीं":"not pushed yet"} (${mpClk(p.push)})</td><td>—</td><td>—</td><td>—</td></tr>`;
+  const rs=p.runs.filter(r=>r.start!=null&&r.start<=c),w=rs.length?rs[0].start-rs[0].q:(x.ci==="queued"?c-x.run.q:null);
+  return `<tr ${x.run?`data-run="${x.run.id}"`:""}><td>#${p.n}</td><td>${esc(REPOS[p.r])}</td><td>${esc(p.title)}</td><td>${badge(x.ci)} <span class="small">${esc(x.txt)}</span></td><td class="mono">${w==null?"—":mpMin(w)}</td><td>${p.runs.filter(r=>r.q<=c).length}</td><td class="small mono">${esc(x.gh)}</td></tr>`}).join("");
+ $("mpRules").innerHTML=(T[lang].mpR||T.en.mpR).map(r=>`<li>${esc(r)}</li>`).join("");
+ $("mpCmp").innerHTML=`<table><thead><tr><th>${esc(t("mpLoadT"))}</th>${[1,2,4].map(sl=>`<th>${sl} slot${sl>1?"s":""}${sl===2?` (${esc(t("mpThis"))})`:sl===4?" *":""}</th>`).join("")}</tr></thead><tbody>${[4,10,20].map(n=>`<tr><td><b>${n}</b></td>${[1,2,4].map(sl=>{const x=MP.cmp[n+"-"+sl],on=n===MP.n&&sl===MP.slots;return `<td style="${on?"background:var(--acc-soft);font-weight:650":""};cursor:pointer" data-mpn="${n}" data-mps="${sl}">${mpClk(x.end)}<div class="small muted">${esc(t("mpK4"))} ${mpMin(x.avg)} · max ${mpMin(x.max)}</div></td>`}).join("")}</tr>`).join("")}</tbody></table><p class="note">* ${esc(t("mp64"))}. ${lang==="hi"?"सारे PR 09:00 के आसपास push होते हैं; poll हर 10 min।":"All PRs are pushed around 09:00; polls run every 10 min."}</p>`;
+ const evs=s.ev.filter(e=>e.t<=c).slice(-40).reverse();
+ $("mpLog").innerHTML=evs.map(e=>`<div><span class="ts">${mpClk(e.t)}</span> <span class="${e.lv==="error"?"er":e.lv==="warn"?"wn":"st"}">${esc(e.ty)}</span> ${esc(lang==="hi"?e.hi:e.en)}</div>`).join("")}
+function renderMpGantt(){const s=MP.sim,c=MP.c,W=1000,LW=70,rh=34,top=22,H=top+MP.slots*rh+60,sx=m=>LW+m/Math.max(1,s.end)*(W-LW-10);
+ let g="";const step=s.end>120?30:s.end>50?10:5;
+ for(let m=0;m<=s.end;m+=step)g+=`<line x1="${sx(m)}" x2="${sx(m)}" y1="${top-4}" y2="${H-6}" stroke="var(--line)"/><text x="${sx(m)}" y="${top-8}" font-size="10" text-anchor="middle" fill="var(--mute)">${mpClk(m)}</text>`;
+ for(let i=0;i<MP.slots;i++)g+=`<text x="4" y="${top+i*rh+21}" font-size="12" fill="var(--ink)" font-weight="600">${esc(t("mpSlot"))} ${i+1}</text><rect x="${LW}" y="${top+i*rh+4}" width="${W-LW-10}" height="${rh-8}" rx="5" fill="var(--panel)"/>`;
+ s.runs.forEach(r=>{if(r.start==null||r.start>c)return;const end=Math.min(c,r.end??c);
+  r.segs.forEach(sg=>{if(sg.t0>c)return;const x0=sx(sg.t0),x1=sx(Math.min(sg.t1,end)),y=top+sg.slot*rh+5,w=Math.max(.6,x1-x0);
+   g+=`<rect x="${x0}" y="${y}" width="${w}" height="${rh-10}" fill="${MP_COL[sg.k]}" ${sg.k.startsWith("wait")?'fill-opacity=".35" stroke="var(--mute)" stroke-dasharray="3 2"':""}><title>run #${r.id} PR #${r.pr} · ${esc(t("ph_"+sg.k))} · ${mpClk(sg.t0)}–${mpClk(sg.t1)}</title></rect>`});
+  const x0=sx(r.start),x1=sx(end),y=top+r.slot*rh+5;
+  g+=`<rect x="${x0}" y="${y}" width="${Math.max(1,x1-x0)}" height="${rh-10}" fill="none" stroke="${r.st==="cancelled"&&r.end<=c?"var(--bad)":"var(--card)"}" stroke-width="${r.st==="cancelled"&&r.end<=c?2:1.5}" rx="3" data-run="${r.id}" style="cursor:pointer"/>`;
+  if(x1-x0>30)g+=`<text x="${x0+4}" y="${y+16}" font-size="11" font-weight="700" fill="#fff" pointer-events="none">#${r.pr}</text>`});
+ const qy=top+MP.slots*rh+10,qh=36,mq=Math.max(1,...s.qlen.map(x=>x[1]));
+ g+=`<text x="4" y="${qy+22}" font-size="11" fill="var(--mute)">${esc(t("mpQlen"))}</text><path d="M${sx(0)} ${qy+qh} ${s.qlen.filter(x=>x[0]<=c).map(x=>`L${sx(x[0])} ${qy+qh-x[1]/mq*qh}`).join(" ")} L${sx(Math.min(c,s.end))} ${qy+qh} Z" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1.2"/><text x="${W-12}" y="${qy+10}" font-size="10" text-anchor="end" fill="var(--mute)">max ${mq}</text>`;
+ g+=`<line x1="${sx(c)}" x2="${sx(c)}" y1="${top-4}" y2="${H-6}" stroke="var(--acc)" stroke-width="2"/>`;
+ $("mpGantt").innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:640px;height:auto;display:block">${g}</svg>`;
+ $("mpLeg").innerHTML=["prep","test","testfail","fix","a2a","post","wait-a2a"].map(k=>`<span><i style="background:${MP_COL[k]};${k.startsWith("wait")?"opacity:.4":""}"></i>${esc(t("ph_"+k))}</span>`).join("")}
+function renderMpOv(){const el=$("mpOv");if(!el||!MP.sim)return;const c=MP.c,q=mpQueueAt(c),run=MP.sim.runs.filter(r=>mpRunAt(r,c)?.st==="running");
+ el.innerHTML=`<h3><span>${esc(t("mpOvT"))} · ${MP.n} PRs · ${MP.slots} ${esc(t("mpSlots"))}</span><span class="r"><a href="#" data-go="multi">${esc(t("mpOvOpen"))}</a></span></h3><div class="mpov">${Array.from({length:MP.slots},(_,i)=>{const r=run.find(x=>x.slot===i);const sg=r&&mpRunAt(r,c).seg;return `<div class="slot ${r?"busy":""}"><b>${esc(t("mpSlot"))} ${i+1}</b>${r?`<span class="badge s-running">#${r.pr} · run ${r.id}</span><div class="small">${esc(t("ph_"+sg.k))}</div>`:`<span class="small muted">${esc(t("idle"))}</span>`}</div>`}).join("")}<div class="slot"><b>${esc(t("mpQueued"))}: ${q.length}</b><div class="small">${q.slice(0,8).map(r=>"#"+r.pr).join(" · ")||esc(t("mpNone"))}${q.length>8?" …":""}</div><div class="small muted">${esc(t("mpK6"))} ${mpClk(MP.sim.end)}</div></div></div>`}
+function mpTick(ts){if(!MP.playing)return;const d=MP.lastTs?(ts-MP.lastTs)/1000:0;MP.lastTs=ts;MP.c=Math.min(MP.sim.end,MP.c+d*MP.speed);
+ if(cur==="multi"||document.body.classList.contains("allmode"))renderMulti();
+ if(MP.c>=MP.sim.end){MP.playing=false;mpApply();renderAll();return}
+ MP.raf=requestAnimationFrame(mpTick)}
+function mpSet(n,sl){if(n)MP.n=n;if(sl)MP.slots=sl;MP.playing=false;mpRecompute(false);renderAll()}
+document.addEventListener("click",e=>{const n=e.target.closest("[data-mpn]"),sl=e.target.closest("[data-mps]"),v=e.target.closest("[data-mpv]");
+ if(n||sl){mpSet(n?+n.dataset.mpn:0,sl?+sl.dataset.mps:0);return}
+ if(v){MP.speed=+v.dataset.mpv;renderMulti()}});
+$("mpPlay").onclick=()=>{if(MP.playing){MP.playing=false;mpApply();renderAll();return}if(MP.c>=MP.sim.end)MP.c=0;MP.playing=true;MP.lastTs=0;MP.raf=requestAnimationFrame(mpTick);renderMulti()};
+$("mpRange").addEventListener("input",e=>{MP.playing=false;MP.c=+e.target.value;renderMulti()});
+$("mpRange").addEventListener("change",()=>{mpApply();renderAll()});
+document.querySelectorAll("#s-multi [data-t],[data-t^='mp']").forEach(el=>el.textContent=t(el.dataset.t));
+mpRecompute(false);
+
+function renderAll(){renderMulti();renderNav();renderOverview();renderMap();renderPipe();renderTree();renderRuns();renderRun();renderPrs();renderReviews();renderWt();renderMachine();renderDb();renderAudit();renderSettings();renderGuide();renderCanvas();renderCvExtras();renderMind();if(cv.ndv&&$("ndv").classList.contains("on"))renderNdv();if(sim.stage>=0)stageInfo(Math.min(sim.stage,9));else stageInfo(0)}
+renderAll();startSim(false);
+setInterval(()=>{if(Math.random()<.35)addEvent("info","machine.sample",{en:"cpu "+Math.round(cpuHist[59])+"% · 1 run active",hi:"cpu "+Math.round(cpuHist[59])+"% · 1 run चालू"})},9000);
+}
+</script>
+</body>
+</html>
